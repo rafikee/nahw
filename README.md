@@ -350,7 +350,7 @@ location.reload();
 ### Pipeline
 
 1. Push to `main` → GitHub Actions builds a `linux/arm64` image → pushes to `ghcr.io/rafikee/nahw:latest`.
-2. The last workflow step calls the Coolify API (`GET /api/v1/deploy?uuid=u8km6isr7bcfonf4xdfuz8rr`), authenticated by the `COOLIFY_API_TOKEN` repo secret, and Coolify pulls the image and restarts the container. It is an API call from Actions, not a Coolify-side git webhook — Coolify has no git source for this app any more.
+2. The last workflow step calls the Coolify API (`POST /api/v1/deploy?uuid=u8km6isr7bcfonf4xdfuz8rr`), authenticated by the `COOLIFY_API_TOKEN` repo secret, and Coolify pulls the image and restarts the container. It is an API call from Actions, not a Coolify-side git webhook — Coolify has no git source for this app any more.
 3. New container starts with `/data` bind-mounted to the host filesystem.
 4. First request to either API route triggers `lib/db.ts` to bootstrap schema (idempotent — existing tables and rows preserved).
 
