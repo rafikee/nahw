@@ -286,7 +286,7 @@ main{padding:10px 30px 28px}
 .outro .wgo{margin-top:14px;position:static;box-shadow:none;flex:none}
 .outro .wgo:disabled{opacity:.4}
 .odone{display:none;flex:1;flex-direction:column;justify-content:center;align-items:center;padding-bottom:60px}
-.odone .tick{width:64px;height:64px;border-radius:999px;background:#f6ecd9;color:#8f5d12;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.olink{margin-top:30px;font-size:16px;line-height:1.7;color:var(--ink-soft);text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--line)}
 .outro.sent .oform{display:none}.outro.sent .odone{display:flex}
 .oform{display:flex;flex-direction:column;flex:1}
 .egs.madi,.brk>b.madi{background:#f8ecee}.egs.mud,.brk>b.mud{background:#fcf0e8}.egs.amr,.brk>b.amr{background:#faecf7}
@@ -471,17 +471,16 @@ main{padding:10px 30px 28px}
   <div class="welcome outro" id="outro" role="dialog" aria-label="شكرا">
    <form class="oform" id="oform" novalidate>
     <div class="otop"><button type="button" class="oback" id="oBack">→ رجوع</button><button type="button" class="oback orst">من البداية ↻</button></div>
-    <h1 class="wpitch">شكرا لك</h1>
-    <p class="wsub">رأيك يهمنا</p>
-    <p class="oen" lang="en">Your feedback is valuable to us.</p>
+    <h1 class="wpitch">يهمّنا رأيك</h1>
+    <p class="oen" lang="en">We'd love your thoughts</p>
     <div class="ofield">
-      <label for="oMsg">ما رأيك؟ وماذا تغير؟</label>
-      <p class="oen" lang="en">Any thoughts, or anything you would change?</p>
+      <label for="oMsg">ما انطباعك عن هذه التجربة؟ وما الذي تودّ تغييره أو إضافته؟</label>
+      <p class="oen" lang="en">What's your impression of this prototype? Anything you'd change or add?</p>
       <textarea id="oMsg" dir="auto" maxlength="2000"></textarea>
     </div>
     <div class="ofield">
-      <label for="oMail">أخبرني عند إضافة المزيد <small>(اختياري)</small></label>
-      <p class="oen" lang="en">Leave your email to hear when there is more (optional).</p>
+      <label for="oMail">سجّل بريدك ليصلك جديد القصص <small>(اختياري)</small></label>
+      <p class="oen" lang="en">Leave your email for new story updates (optional)</p>
       <input id="oMail" type="email" dir="ltr" autocomplete="email" inputmode="email" placeholder="Email">
       <input id="oName" type="text" dir="auto" autocomplete="given-name" maxlength="80" placeholder="Name (optional)">
     </div>
@@ -490,11 +489,9 @@ main{padding:10px 30px 28px}
     <button class="wgo" id="oSend" disabled>أرسل</button>
    </form>
    <div class="odone">
-    <div class="tick" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
-    <h1 class="wpitch">وصلت رسالتك</h1>
-    <p class="wsub">شكرا على وقتك.</p>
-    <p class="oen" lang="en">Got it. Thank you for your time.</p>
-    <button type="button" class="orst obig">ابدأ من جديد ↻</button>
+    <h1 class="wpitch">شكرًا لك</h1>
+    <p class="wsub">وصلتنا رسالتك</p>
+    <button type="button" class="orst olink">العودة إلى البداية</button>
    </div>
   </div>
 
@@ -502,8 +499,8 @@ main{padding:10px 30px 28px}
    <div class="wv" id="wv">
     <div class="wpg wp1">
     <div class="wlogo"><img src="nahw-mark.png" alt="نحو"></div>
-    <h1 class="wpitch">تعلم النحو بطريقة سلسة</h1>
-    <p class="wsub">اقرأ قصصا مشوقة وتحسن شيئا فشيئا</p>
+    <h1 class="wpitch">تعلّم النحو بطريقة سلسة</h1>
+    <p class="wsub">اقرأ قصصًا مشوّقة وتحسّن شيئًا فشيئًا</p>
     <div class="wen" lang="en"><b>Arabic grammar made easy</b><span>Read captivating stories and improve, little by little.</span></div>
     <div class="wgap"></div>
     <div class="wdots" aria-hidden="true"><i class="on"></i><i></i></div>
@@ -755,7 +752,7 @@ $('rNext').onclick=()=>{if(les()<LES.length-1){$('full').classList.remove('on');
  /* restart: back to the welcome screen and the first story page, with a clean form */
  document.querySelectorAll('.orst').forEach(b=>b.onclick=()=>{$('oform').reset();chk();$('outro').classList.remove('on','sent');$('full').classList.remove('on');go(0);$('wv').classList.remove('p2');$('welcome').classList.add('on')});
  $('oform').addEventListener('submit',e=>{e.preventDefault();const m=oE.value.trim();
-  if(m?!okMail(m):oN.value.trim()){$('oErr').textContent=m?'تحقق من البريد الإلكتروني.':'أضف بريدك مع الاسم، أو اتركهما فارغين.';oE.focus();return}
+  if(m?!okMail(m):oN.value.trim()){$('oErr').textContent=m?'تحقّق من البريد الإلكتروني.':'أضف بريدك مع الاسم، أو اتركهما فارغين.';oE.focus();return}
   $('outro').classList.add('sent');$('outro').scrollTop=0})}
 $('fullX').onclick=()=>$('full').classList.remove('on');
 renderStory();
