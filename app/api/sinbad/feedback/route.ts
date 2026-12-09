@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { insertSinbadFeedback, insertSubscriber } from "@/lib/db";
+import { notify } from "@/lib/notify";
 
 export const runtime = "nodejs";
 
@@ -18,7 +19,8 @@ type Body = {
  * The outro form of the Sinbad story app. Everything is optional, with two
  * rules that match the form: something must be filled in, and a name needs an
  * email. An email also joins the subscribers list, so there is one list to
- * write to when more is ready.
+ * write to when more is ready. Each saved submission also sends a push notice
+ * (lib/notify.ts).
  */
 export async function POST(req: Request) {
   let body: Body;
@@ -70,6 +72,19 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ ok: false, error: "server_error" }, { status: 500 });
   }
+
+  // Tell Rafik, once the reader already has their answer. The email address
+  // stays out of the notice: ntfy's public server is readable by topic name.
+  after(() =>
+    notify(
+      "nahw: new feedback",
+      [
+        comment ?? "(no comment)",
+        "",
+        email !== null ? `From: ${name ?? "no name"} (left an email)` : "No email left",
+      ].join("\n"),
+    ),
+  );
 
   return NextResponse.json({ ok: true });
 }
