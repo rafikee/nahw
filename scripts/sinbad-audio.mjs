@@ -50,8 +50,12 @@ export function loadPages() {
 /** Display words (with a letter), and the text sent to the voice. */
 export function wordsOf(pageText) {
   const sent = [];
+  let quote = false; // inside a quoted sentence (not a «name», which opens and closes in one word)
   for (const raw of pageText.split(/\s+/)) {
-    const tok = raw.replace(/[«»‍]/g, "");
+    let tok = raw.replace(/[«»\u200d]/g, "");
+    const closes = quote && raw.includes("»");
+    if (raw.includes("«") && !raw.includes("»")) quote = true;
+    if (closes) { quote = false; if (LETTER.test(tok) && !END_PUNCT.test(tok)) tok += "."; }
     if (LETTER.test(tok)) sent.push(tok);
     else if (sent.length && !END_PUNCT.test(sent[sent.length - 1])) {
       // a dash becomes a short pause; closing marks stay with their word
