@@ -33,6 +33,8 @@ book and teach grammar inside a story instead.
 2. Story pages. A few words are coloured; tapping one shows what kind of word
    it is with the book's definition. Hard words have a faint dotted underline;
    tapping one shows an Arabic meaning and an English one.
+   «استمع» in the top bar reads the page aloud and lights up each word as it
+   is spoken. Tapping a word pauses the reading; turning the page stops it.
 3. After a lesson's last story page, the rule page («القاعدة»): the rule in one
    sentence, an example row from the story just read, then one tab per kind
    (definition, an illustration, three examples). It can also be opened at any
@@ -99,6 +101,32 @@ buttons stay.
 warm off-white page, brass (`#8f5d12`) for the title and buttons. Proper names
 keep Kilani's «…» marks, drawn small and soft grey, with the name kept on one
 line.
+
+## Read aloud
+
+One recording per story page, made once with ElevenLabs, never live. The voice
+is "Celil" (`BrKeRgI6Ivb2zWjD6qte`, Rafik's pick, a Voice Library voice that
+needs a paid ElevenLabs plan), model `eleven_v3`.
+
+- [`scripts/sinbad-audio.mjs`](../scripts/sinbad-audio.mjs) reads the pages
+  out of `index.html`, asks ElevenLabs for audio with character timings, and
+  writes `public/sinbad/audio/pN.mp3` plus `timings.json` (word start and end
+  seconds). `--dry` prints the text without calling the API, `--pages 2,5`
+  redoes some pages, `--check` transcribes the result and lists words that
+  were not heard as written. The check ignores vowel marks, so a person still
+  has to listen.
+- It needs `ELEVENLABS_API_KEY` in the environment. The key is in
+  `.env.local` on the Mac mini and nowhere in the repo or the app. Cloud
+  sessions cannot reach ElevenLabs; run it on the Mac mini.
+- The text sent to the voice is the page's words without «», with Kilani's
+  dashes turned into commas and a full stop after a quoted sentence.
+- `index.html` holds the word start times inline (`TIMES`, pasted from
+  `timings.json`) and plays `AUDIO + 'pN.mp3'`. `markWords()` wraps every
+  word in `span.rw`; words are counted the same way in the script and the
+  page (a run of non-space characters with an Arabic letter).
+- **When a story page's text changes or a page is added, regenerate that
+  page's audio and paste the new `TIMES`**, or the highlight will drift. The
+  preview artifact carries its own copies of the mp3 files under `audio/`.
 
 ## The rule page, top to bottom
 
@@ -201,8 +229,8 @@ follow it automatically.
   particular screen for review).
 - Do not hand-edit site wiring into `index.html`. Everything the live site
   adds is done in [`app/route.ts`](../app/route.ts): the title, description
-  and icons, the logo path (`/sinbad/nahw-mark.png`), and the
-  `/sinbad/live.js` script. If the copy no longer has the markers that route
+  and icons, the logo path (`/sinbad/nahw-mark.png`), the audio folder
+  (`/sinbad/audio/`), and the `/sinbad/live.js` script. If the copy no longer has the markers that route
   patches, the build fails rather than shipping a broken page.
 - Check the result on a phone-sized screen (390x844) before calling it done.
 
@@ -213,7 +241,7 @@ to two endpoints. It never changes or blocks the page.
 
 | Endpoint | Table | What |
 |---|---|---|
-| `POST /api/sinbad/event` | `sinbad_events` | `open`, `start` (left the welcome screen), `page` N, `rule` N, `outro` (reached the form), one row each per session |
+| `POST /api/sinbad/event` | `sinbad_events` | `open`, `start` (left the welcome screen), `page` N, `rule` N, `outro` (reached the form), `listen` N (pressed «استمع» on page N), one row each per session |
 | `POST /api/sinbad/feedback` | `sinbad_feedback` | the outro form: comment, email, name. An email also joins `subscribers` with source `sinbad_outro` |
 
 The session id is an anonymous UUID in `localStorage["nahw-sinbad-session"]`.

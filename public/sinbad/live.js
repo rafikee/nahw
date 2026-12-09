@@ -47,6 +47,10 @@
   var story = $("story");
   if (story) new MutationObserver(function () { if (started) track("page", pageNo(), true); }).observe(story, { childList: true });
 
+  /* read aloud: the first press of «استمع» on each page */
+  var listenBtn = $("listenBtn");
+  if (listenBtn) listenBtn.addEventListener("click", function () { track("listen", pageNo(), true); });
+
   watch("full", function () { if (has("full", "on")) track("rule", lessonNo(), true); });
 
   /* outro: reached, then sent. The page's own script validates and flips to the thank-you state; we save at that moment. */
