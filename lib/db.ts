@@ -37,6 +37,28 @@ const SCHEMA = `
   );
   CREATE INDEX IF NOT EXISTS idx_events_session ON events(session_id);
   CREATE INDEX IF NOT EXISTS idx_events_kind_created ON events(kind, created_at);
+
+  -- The Sinbad story app (the landing page since Dec 2026) keeps its own two
+  -- tables, so the lesson app's numbers at /old stay comparable with before.
+  CREATE TABLE IF NOT EXISTS sinbad_feedback (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    comment TEXT,
+    email TEXT COLLATE NOCASE,
+    name TEXT,
+    session_id TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS idx_sinbad_feedback_created_at ON sinbad_feedback(created_at);
+
+  CREATE TABLE IF NOT EXISTS sinbad_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL,
+    session_id TEXT NOT NULL,
+    context_id TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS idx_sinbad_events_session ON sinbad_events(session_id);
+  CREATE INDEX IF NOT EXISTS idx_sinbad_events_kind_created ON sinbad_events(kind, created_at);
 `;
 
 let handle: Database.Database | null = null;
@@ -87,6 +109,14 @@ export const insertFeedback = lazyStatement(
 
 export const insertEvent = lazyStatement(
   "INSERT INTO events (kind, session_id, context_id, payload, email) VALUES (?, ?, ?, ?, ?)"
+);
+
+export const insertSinbadFeedback = lazyStatement(
+  "INSERT INTO sinbad_feedback (comment, email, name, session_id) VALUES (?, ?, ?, ?)"
+);
+
+export const insertSinbadEvent = lazyStatement(
+  "INSERT INTO sinbad_events (kind, session_id, context_id) VALUES (?, ?, ?)"
 );
 
 export default getDb;

@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>السندباد: المعاينة الأولى</title>
+<meta name="claude:search" content="A phone-sized, Arabic-only preview of one story page from Kamel Kilani's Sinbad the Sailor, used to teach grammar. The reader taps a few highlighted words to learn what kind of word each is, taps dotted words for meanings, and opens a rule page on noun, verb and particle from a small button. It opens on a welcome screen that shows what to tap. An EN button shows or hides English help. It is laid out as a quiet book page. Pale page, right to left. Also called the nahw Sinbad prototype mockup.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one phone-width sheet floating on a night sea; story text is the hero, chrome stays quiet. Single theme by choice. */
+:root{
+  color-scheme: light;
+  --sea:#0f2a3d;        /* outer night sea */
+  --sea-2:#173b54;
+  --sheet:#fdfbf7;      /* the page */
+  --ink:#1d2730;
+  --ink-soft:#5a6672;
+  --line:#ddd6c6;
+  --brass:#b7791f;      /* accent: buttons, progress */
+  --ism:#0b78a6;  --ism-bg:#d9eef7;
+  --fil:#cf4014;  --fil-bg:#fbe1d6;
+  --harf:#8a35b5; --harf-bg:#eedff6;
+  --ok:#2f7a4d; --no:#a3352b;
+  --f-story:"Noto Naskh Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
+  --f-ui:"Noto Naskh Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--sea);color:var(--ink);font-family:var(--f-ui);font-size:17px;line-height:1.9;display:flex;flex-direction:column;align-items:center}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.app{width:100%;max-width:430px;flex:1;min-height:0;background:var(--sheet);display:flex;flex-direction:column;position:relative;overflow:hidden;overflow:clip}
+.top{display:flex;align-items:center;gap:12px;padding:14px 18px 10px}
+.top small{color:var(--ink-soft);font-size:14px;white-space:nowrap}
+main{flex:1;overflow-y:auto;padding:8px 22px 20px;display:flex;flex-direction:column}
+.screen{display:none;flex-direction:column;gap:18px;flex:1}
+.screen.on{display:flex}
+
+.kicker{font-size:15px;color:var(--ink-soft)}
+.tag{display:inline-block;border-radius:999px;padding:0 14px;font-weight:700;font-size:16px;line-height:1.9}
+.ism{color:var(--ism)} .fil{color:var(--fil)} .harf{color:var(--harf)}
+.bg-ism{background:var(--ism-bg);color:var(--ism)} .bg-fil{background:var(--fil-bg);color:var(--fil)} .bg-harf{background:var(--harf-bg);color:var(--harf)}
+
+/* story */
+.story{font-family:var(--f-story);font-size:23px;font-weight:500;line-height:2.4;text-align:start}
+.story .w{font:inherit;line-height:inherit;border-radius:8px;padding:1px 5px;margin:0 -1px;font-weight:700}
+.story .g{font:inherit;line-height:inherit;text-decoration:underline dotted var(--ink-soft) 2px;text-underline-offset:12px;padding:0}
+
+.grow{flex:1}
+.full{position:absolute;inset:0;background:var(--sheet);z-index:8;display:none;flex-direction:column}
+.full.on{display:flex}
+.fullbody{flex:1;overflow-y:auto;padding:8px 22px 24px;display:flex;flex-direction:column;gap:14px}
+
+/* reading view */
+.top{padding:16px 26px 6px}
+.running{font-size:14px;color:var(--ink-soft)}
+.quiet{font-size:14px;color:#8f5d12;border-bottom:1px solid currentColor;line-height:1.5;padding:0}
+main{padding:10px 30px 28px}
+.chapter{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px 0 10px}
+.chapter .num{color:var(--brass);font-weight:500}
+.chapter h1{font-family:var(--f-story);font-size:22px;font-weight:600;line-height:1.9;color:var(--ink);text-wrap:balance}
+.chapter .orn{width:44px;height:1px;background:var(--brass);opacity:.6;margin-top:6px}
+.story{font-size:22px;font-weight:500;line-height:2.2;text-align:start;color:var(--ink)}
+.story .w,.story .g{display:inline}
+.story .w{font-weight:inherit;background:none;padding:0;margin:0;border-radius:0;text-decoration:none}
+.story .w.bg-ism{color:var(--ism)} .story .w.bg-fil{color:var(--fil)} .story .w.bg-harf{color:var(--harf)}
+.story .g{text-decoration:underline dotted 1px;text-decoration-skip-ink:none;text-decoration-color:#968e7c;text-underline-offset:13px}
+.story .w.sel,.story .g.sel{background:#f1ebdc;box-shadow:0 0 0 4px #f1ebdc;border-radius:3px}
+
+/* title / rule button / hint variants */
+.booktitle{display:none;font-family:var(--f-story);font-size:30px;font-weight:700;line-height:1.7;text-align:center;margin-top:8px;color:var(--ink)}
+.t-bar .running{font-size:19px;font-weight:700;color:var(--ink)}
+.quiet{border-radius:999px;padding:3px 18px;font-size:16px;font-weight:600;line-height:1.7}
+.r-outline .quiet{border:1.5px solid #8f5d12;color:#8f5d12;background:#fff}
+@keyframes nudge{0%,100%{background:transparent;box-shadow:0 0 0 4px transparent}50%{background:#d9eef7;box-shadow:0 0 0 4px #d9eef7}}
+.h-pulse:not(.tapped) .story .w.first{border-radius:3px;animation:nudge 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.h-pulse:not(.tapped) .story .w.first{animation:none;background:#d9eef7;box-shadow:0 0 0 4px #d9eef7}}
+.d-brass .running,.d-line .running{color:#8f5d12}
+.d-line>.top{border-bottom:1px solid var(--line);padding-bottom:10px}
+
+/* page turning */
+.pnav{display:flex;align-items:center;justify-content:space-between;margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+.pnav button{font-size:17px;font-weight:600;color:#8f5d12;line-height:1.7;padding:3px 18px;border-radius:999px;border:1.5px solid transparent}
+.pnav #pNext{border-color:#8f5d12;background:#fff}
+.pnav button[disabled]{visibility:hidden}
+.pnav #pNum{font-size:15px;color:var(--ink-soft)}
+/* sheet */
+.pop{position:absolute;inset-inline:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(15,42,61,.25);padding:18px 22px 22px;transform:translateY(105%);visibility:hidden;transition:transform .25s,visibility 0s .25s;z-index:5}
+.pop.on{transform:none;visibility:visible;transition:transform .25s}
+.pop .word{font-family:var(--f-story);font-size:34px;line-height:1.8;font-weight:700}
+.pop .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pop p{font-size:18px;margin-top:6px}
+.pop .x{font-size:15px;color:var(--ink-soft);border:1px solid var(--line);border-radius:999px;padding:0 14px}
+
+/* meaning card tweaks */
+.pop{background:#fffdf9;padding-top:10px}
+.pop::before{content:"";display:block;width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 6px}
+.pop .word{font-size:30px}
+.pop #pn{font-family:var(--f-story);font-size:20px;line-height:1.9}
+.pop .en{direction:ltr;text-align:left;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:17px;line-height:1.5;color:var(--ink-soft);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.pop .en:empty{display:none}
+
+/* rule page */
+.rtop{border-bottom:1px solid var(--line);padding-bottom:10px}
+.rbody{flex:1;overflow-y:auto;padding:10px 30px 32px;display:flex;flex-direction:column}
+.hero{display:flex;flex-direction:column;align-items:center;padding:4px 0 10px}
+.ex{display:flex;gap:20px;justify-content:center;font-family:var(--f-story)}
+.xw{display:flex;flex-direction:column;align-items:center}
+.xw b{font-size:30px;font-weight:500;line-height:1.9}
+.xw i{font-style:normal;font-size:14px;line-height:1.3}
+.lead{font-size:19px;line-height:2;text-align:center;padding-bottom:18px;text-wrap:balance}
+.kind{display:flex;flex-direction:column;gap:2px;padding-block:16px;border-top:1px solid var(--line)}
+.kind h2{font-size:26px;font-weight:700;line-height:1.7}
+.kind p{font-size:19px;line-height:1.95}
+.enl{direction:ltr;text-align:left;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:16px;line-height:1.5;color:var(--ink-soft);margin-block:2px 4px}
+.kind p.enl{font-size:16px;line-height:1.5}
+.lead+.enl{text-align:center;margin-top:-14px;padding-bottom:18px}
+.xe{direction:ltr;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;font-size:14px;line-height:1.4;color:var(--ink-soft)}
+.xw i+.xe{margin-top:4px}
+.kind .lbl{font-size:19px;font-weight:700;line-height:1.8;color:#8f5d12;margin-top:16px}
+.kind .egs{font-family:var(--f-story);font-size:24px;font-weight:500;line-height:1.9}
+.kind .egs{display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px 18px;border-radius:14px;padding:8px 16px;margin-top:6px}
+.klbl{font-size:15px;font-weight:700;line-height:1.8;color:#8f5d12;text-align:center}
+.lead .ism,.lead .fil,.lead .harf{font-weight:700}
+.hero{padding:0 0 12px}
+.rbody>.klbl{margin-top:8px}
+.hero .xw b{font-size:25px;line-height:1.7}
+.rbody .lead{padding-bottom:14px}
+.rbody .lead+.enl{padding-bottom:10px}
+.rbody .chapter{margin:10px 0 4px}
+.kind .lbl:first-child{margin-top:0}
+.egs.ism{background:#eef6fa}.egs.fil{background:#fcf0ea}.egs.harf{background:#f6eefa}
+.kind .egs .xw{align-items:flex-start}
+.kind .egs b{font-size:26px;font-weight:500;line-height:1.9}
+.tabs{display:none;border-bottom:1px solid var(--line);margin-bottom:4px}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;font-size:23px;font-weight:700;line-height:1.8;padding:4px 0;border-bottom:3px solid transparent;margin-bottom:-1px;opacity:.55}
+.tabs button.on{border-bottom-color:currentColor;opacity:1}
+.tabs .xe{margin-bottom:6px}
+#full .hero{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 14px;background:#f6f1e6;border-radius:14px;padding:4px 18px;margin:0 0 18px}
+#full .hero .klbl{margin:0;padding:0;font-size:14px;font-weight:500;line-height:1.6;color:var(--ink-soft);white-space:nowrap}
+#full .hero{padding:10px 18px 12px;margin:8px 0 22px;flex-wrap:nowrap}
+#full .hero .klbl{padding-inline-end:14px;border-inline-end:1px solid var(--line)}
+#full .hero .ex{flex:1;gap:8px;justify-content:space-around}
+#full .hero .xw b{font-size:25px;line-height:1.7}
+#full .hero .xw i{font-size:13px;line-height:1.2}
+.brk{display:flex;align-items:center;gap:16px;margin-block:4px 6px}
+.brk>b{font-family:var(--f-story);font-size:30px;font-weight:500;line-height:1.8;padding:4px 20px;border-radius:14px;white-space:nowrap}
+.brk>b{min-width:104px;text-align:center}
+.brk>b.ism{background:#eef6fa}.brk>b.fil{background:#fcf0ea}.brk>b.harf{background:#f6eefa}
+.brk>div{border-inline-start:2px solid var(--line);padding-inline-start:16px}
+.brk p{font-size:19px;line-height:1.85}
+.v-tabs .tabs{display:flex}
+.v-tabs .kind{display:none;border-top:0}
+.v-tabs .kind.on{display:flex}
+.v-tabs .kind h2{display:none}
+.en-off #full :is(.en,.enl,.xe){display:none!important} /* the EN switch lives on the rule page only; story cards always show English */
+.entog{direction:ltr;font-family:system-ui,sans-serif;font-size:12px;font-weight:700;letter-spacing:.04em;line-height:1;padding:8px 9px;border-radius:999px;border:1.5px solid #8f5d12;color:#8f5d12;background:#f6ecd9}
+.en-off .entog{background:transparent;border-color:var(--line);color:var(--ink-soft);text-decoration:line-through}
+
+/* grammar card */
+.pop .word.ism{color:var(--ism)} .pop .word.fil{color:var(--fil)} .pop .word.harf{color:var(--harf)}
+.pop .clue{font-size:17px;line-height:1.9;margin-top:4px}
+.pop .clue:empty{display:none}
+.pop .more{display:block;margin-top:12px;font-size:16px;font-weight:600;color:#8f5d12;border-bottom:1px solid currentColor;line-height:1.6;padding:0}
+.pop .more[hidden]{display:none}
+.pop #pg{display:none}
+.pop.gram #pg{display:block}
+.pop.gram :is(#pw,#pt,#pn,#pc,#pe){display:none}
+.pop.gram .row{justify-content:flex-end}
+.pop .brk{margin-block:0 2px}
+.pop .brk>b{display:flex;flex-direction:column;align-items:center;padding:6px 18px 12px;line-height:1.7;min-width:112px}
+.pop .brk>b i{font-style:normal;font-family:var(--f-ui);font-size:16px;font-weight:700;line-height:1.3}
+.pop .brk p{margin:0;font-size:19px;line-height:1.85}
+.pop .enl{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:16px;line-height:1.5}
+.pop.gram .more{display:inline-block;margin-top:14px;border:1.5px solid #8f5d12;border-radius:999px;background:#fff;padding:3px 18px;line-height:1.7}
+.pop.gram .more[hidden]{display:none}
+.pop .brk>b[class]{background:none;padding:0 2px 2px;min-width:86px;font-size:28px}
+.pop.gram .more{display:block;width:fit-content;margin:12px 0 0;margin-inline-start:auto;border:0;border-bottom:1px solid currentColor;border-radius:0;background:none;padding:0;line-height:1.6}
+/* kind label options (preview) */
+.pop #pk{display:none}
+.pop.gram.k-top #pk{display:block}
+.pop.gram.k-top .row{justify-content:space-between}
+.pop.k-top .brk>b i{display:none}
+.pop.k-top .brk>b[class]{padding-bottom:0}
+.pop.k-top .brk{margin-top:18px}
+/* kind shown as a heading over the definition (preview options: k-head / k-big / k-top) */
+.pop .kh{display:none;font-size:24px;font-weight:700;line-height:1.6;margin:0}
+.pop.k-head .kh{display:block}
+.pop.k-head #pk{display:none}
+.pop.k-head .brk>b i{display:none}
+.pop.k-head .brk>b[class]{padding-bottom:0}
+.pop.k-head .brk{margin-top:2px;align-items:flex-start}
+.pop.k-head .brk>b[class]{line-height:1.6}
+.pop.k-big #pk{display:block}
+.pop.gram.k-big .row{justify-content:space-between}
+.pop.k-big .brk>b i{display:none}
+.pop.k-big .brk{margin-top:18px}
+.pop.k-big #pk .tag{font-size:21px;padding:2px 20px}
+.pop.k-grey .brk>b i{color:var(--ink-soft);font-weight:500}
+.pop.k-chip .brk>b i{border-radius:999px;padding:3px 14px;margin-top:4px;font-size:15px}
+.pop.k-chip .brk>b.ism i{background:var(--ism-bg)}.pop.k-chip .brk>b.fil i{background:var(--fil-bg)}.pop.k-chip .brk>b.harf i{background:var(--harf-bg)}
+
+/* welcome screen */
+.welcome{position:absolute;inset:0;z-index:9;background:var(--sheet);display:none;flex-direction:column;overflow-y:auto;padding:36px 30px 28px}
+.welcome.on{display:flex}
+.welcome h1{font-family:var(--f-story);font-size:34px;font-weight:700;line-height:1.7;color:#8f5d12;text-align:center}
+.wby{text-align:center;font-size:16px;line-height:1.6;color:var(--ink-soft)}
+.welcome .orn{width:44px;height:1px;background:var(--brass);opacity:.6;margin:16px auto 14px}
+.wlead{font-size:20px;line-height:2;text-align:center;text-wrap:balance}
+.wlead+.enl{text-align:center;margin-bottom:20px}
+.wrow{display:grid;grid-template-columns:108px 1fr;gap:16px;align-items:center;padding-block:14px;border-top:1px solid var(--line)}
+.wsamp{font-family:var(--f-story);font-size:22px;font-weight:500;line-height:1.9;text-align:center}
+.wsamp .g{text-decoration:underline dotted 1px;text-decoration-skip-ink:none;text-decoration-color:#968e7c;text-underline-offset:13px}
+.wsamp .pill{display:inline-block;border:1.5px solid #8f5d12;color:#8f5d12;background:#fff;border-radius:999px;padding:2px 14px;font-family:var(--f-ui);font-size:15px;font-weight:600;line-height:1.7}
+.wrow p{font-size:18px;line-height:1.8}
+.wrow p.enl{font-size:15px;line-height:1.45;margin-block:2px 0}
+.wgo{margin-top:auto;background:#8f5d12;color:#fff;border-radius:999px;font-size:20px;font-weight:700;line-height:1.8;padding:8px 20px}
+.wgap{min-height:22px}
+.en-off .welcome .enl{display:block!important} /* welcome English is always shown */
+/* welcome versions (preview) */
+.wv,.wpg{display:none;flex-direction:column;flex:1}
+.wv-a .wv[data-v=a],.wv-b .wv[data-v=b],.wv-c .wv[data-v=c]{display:flex}
+.wv:not(.p2) .wp1,.wv.p2 .wp2{display:flex}
+.welcome h1.wpitch{font-size:27px;line-height:1.8;color:var(--ink);text-wrap:balance}
+.wpitch+.enl{text-align:center}
+.wsub{font-size:18px;line-height:1.9;text-align:center;text-wrap:balance;margin-top:10px}
+.wsub+.enl{text-align:center;margin-bottom:18px}
+.wrow.nos{grid-template-columns:1fr}
+.wrow:last-of-type{border-bottom:1px solid var(--line)}
+.wspec{font-family:var(--f-story);font-size:22px;font-weight:500;line-height:2.2;text-align:center;background:#f6f1e6;border-radius:14px;padding:4px 14px;margin-bottom:16px}
+.wspec .g{text-decoration:underline dotted 1px;text-decoration-skip-ink:none;text-decoration-color:#968e7c;text-underline-offset:13px}
+.wk{font-size:14px;line-height:1.6;color:var(--ink-soft);text-align:center}
+.wbook{margin-top:16px;display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:14px;background:#fffdf9;padding:6px 16px 10px}
+.wbook b{font-family:var(--f-story);font-size:20px;font-weight:700;line-height:1.7;color:#8f5d12}
+.wbook .enl{text-align:center;font-size:14px;margin:0}
+.welcome .wrow{grid-template-columns:84px 1fr;gap:12px;padding-block:12px}
+.welcome .wrow.nos{grid-template-columns:1fr}
+.welcome .wrow p{font-size:17px}
+.welcome .wrow p.enl{font-size:15px}
+.welcome .wgo{position:sticky;bottom:0;flex:none;box-shadow:0 0 0 10px var(--sheet)}
+.wp2>.wk{margin-top:auto}
+.bkline{display:none;text-align:center;font-size:15px;line-height:1.6;color:var(--ink-soft);margin-top:12px}
+#wv{display:flex}
+.wart{width:170px;margin:auto auto 10px}
+#wstrip{display:none} /* jump shortcuts hidden at Rafik's request; the page always opens on the welcome screen */
+.wlogo{width:112px;height:112px;border-radius:26px;background:#fdf8ea;box-shadow:0 1px 3px rgba(29,39,48,.14);display:flex;align-items:center;justify-content:center;margin:44px auto 30px;flex:none}
+.wlogo img{height:64px;width:auto}
+.wp1 h1.wpitch{font-size:30px}
+.wp1 .wsub{color:var(--ink-soft);font-size:19px;margin-top:8px}
+.wen{direction:ltr;display:flex;flex-direction:column;gap:3px;text-align:center;font-family:Georgia,"Times New Roman",serif;font-style:italic;color:var(--ink-soft);margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.wen b{font-weight:400;font-size:18px;line-height:1.4;color:var(--ink)}
+.wen span{font-size:15.5px;line-height:1.5;text-wrap:balance}
+.wp2>.enl{text-align:center;margin-top:6px}
+.wp2 .wsub+.enl{margin-bottom:6px}
+.wfact{font-size:16px;color:var(--ink-soft)}
+.wdots{display:flex;justify-content:center;gap:6px;margin-top:auto;padding-bottom:16px}
+.wdots i{width:8px;height:8px;border-radius:999px;background:var(--line)}
+.wdots i.on{width:20px;background:#8f5d12}
+.wdots+.wgo{margin-top:0}
+
+/* colour rule: colours mark the categories the current lesson teaches you to tell apart. Lesson 1: the three word kinds. Lesson 2: three verb kinds, kept on the warm side but far apart in hue and darkness (dark wine, bright orange, magenta) so they separate in thin story text. */
+:root{--madi:#7a0f24;--madi-bg:#f3dfe3;--mud:#d9530c;--mud-bg:#fbe3d3;--amr:#b5179e;--amr-bg:#f6dff2}
+.madi{color:var(--madi)} .mud{color:var(--mud)} .amr{color:var(--amr)}
+.bg-madi{background:var(--madi-bg);color:var(--madi)} .bg-mud{background:var(--mud-bg);color:var(--mud)} .bg-amr{background:var(--amr-bg);color:var(--amr)}
+.story .w.bg-madi{color:var(--madi)} .story .w.bg-mud{color:var(--mud)} .story .w.bg-amr{color:var(--amr)}
+.pop .word.madi{color:var(--madi)} .pop .word.mud{color:var(--mud)} .pop .word.amr{color:var(--amr)}
+/* outro: thank-you and feedback, after the last lesson's rule page */
+.outro{z-index:10;padding-top:18px}
+.otop{display:flex;justify-content:space-between}
+.obig{margin-top:34px;border:1.5px solid #8f5d12;color:#8f5d12;background:#fff;border-radius:999px;font-size:18px;font-weight:700;line-height:1.8;padding:5px 28px}
+.oback{align-self:flex-start;font-size:15px;font-weight:600;line-height:1.7;color:#8f5d12;background:#fff;border:1px solid #8f5d12;border-radius:999px;padding:2px 13px}
+.outro h1.wpitch{font-size:30px;margin-top:18px}
+.outro .wsub{color:var(--ink-soft);font-size:18px;margin-top:4px}
+.outro .oen{direction:ltr;text-align:center;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:15.5px;line-height:1.5;color:var(--ink-soft);text-wrap:balance;margin-top:6px}
+.ofield{display:flex;flex-direction:column;margin-top:22px}
+.ofield label{font-size:18px;font-weight:600;line-height:1.8}
+.ofield label small{font-weight:400;font-size:15px;color:var(--ink-soft)}
+.ofield .oen{text-align:left;margin:0 0 8px;font-size:14.5px}
+.outro :is(textarea,input){width:100%;font-family:var(--f-ui);font-size:17px;line-height:1.7;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;outline:none}
+.outro textarea{min-height:124px;resize:none}
+.outro :is(textarea,input):focus{border-color:#8f5d12;box-shadow:0 0 0 3px #f6ecd9}
+.outro ::placeholder{color:#a39b89}
+.outro input+input{margin-top:10px}
+.oerr{font-size:15px;line-height:1.6;color:var(--no);margin-top:8px;min-height:24px}
+.outro .wgo{margin-top:14px;position:static;box-shadow:none;flex:none}
+.outro .wgo:disabled{opacity:.4}
+.odone{display:none;flex:1;flex-direction:column;justify-content:center;align-items:center;padding-bottom:60px}
+.odone .tick{width:64px;height:64px;border-radius:999px;background:#f6ecd9;color:#8f5d12;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.outro.sent .oform{display:none}.outro.sent .odone{display:flex}
+.oform{display:flex;flex-direction:column;flex:1}
+.egs.madi,.brk>b.madi{background:#f8ecee}.egs.mud,.brk>b.mud{background:#fcf0e8}.egs.amr,.brk>b.amr{background:#faecf7}
+.lead :is(.madi,.mud,.amr),.kind p b.mud{font-weight:700}
+/* lessons: one rule page per lesson, paragraph gap, a joined prefix that stays ink-coloured, next button on the rule page */
+.rule{display:none;flex-direction:column}
+.rule.on{display:flex}
+.story .pbr{display:block;height:.5em}
+.story .pn{white-space:nowrap}
+.story .qm{font-style:normal;font-weight:400;font-size:.66em;color:#a39b89;vertical-align:.16em;margin-inline:1px}
+.story .w .pre{color:var(--ink)}
+.rnav{flex:none;display:flex;padding:10px 30px 14px;border-top:1px solid var(--line);background:var(--sheet);box-shadow:0 -6px 14px rgba(29,39,48,.05)}
+.rnav[hidden]{display:none}
+#rNext{flex:1;background:#8f5d12;color:#fff;border-radius:999px;font-size:19px;font-weight:700;line-height:1.8;padding:5px 20px}
+/* arrows on the forward buttons (Rafik 2026-12-09: arrows stay; button labels carry no tashkeel) */
+#rNext::after,.pnav #pNext::after,.pop.gram .more::after{content:" \2190"}
+.kind .egs.lt .xw{align-items:center}
+.kind .egs.lt i{font-family:var(--f-ui);font-size:15px;line-height:1.3;color:var(--ink-soft);margin-bottom:6px}
+.kind .egs.lt i strong{font-size:19px;color:var(--mud);padding-inline-start:4px}
+.kind p b.fil{font-weight:700}
+
+/* preview strip: not part of the app */
+.strip{width:100%;max-width:430px;direction:ltr;font-family:system-ui,sans-serif;font-size:13px;line-height:1.3;color:#c9d6df;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+.strip div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.strip span{margin-inline-end:4px}
+.strip button{border:1px solid #47657a;border-radius:999px;padding:4px 12px;color:#c9d6df}
+.strip button.on{background:#f3ead6;border-color:#f3ead6;color:var(--sea);font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="strip" id="wstrip" lang="en">
+  <div><span>Jump to</span><button id="wShow">Welcome screen</button><button id="rShow">Rule screen</button></div>
+</div>
+<div class="app t-bar r-outline h-pulse d-line">
+  <div class="top">
+    <span class="running">السِّنْدِبَادُ الْبَحْرِيُّ</span>
+    <span class="grow"></span>
+    <button class="quiet" id="ruleBtn">القاعدة</button>
+  </div>
+  <main id="main">
+    <section class="screen on" data-label="الْقِصَّةُ">
+      <div class="booktitle">السِّنْدِبَادُ الْبَحْرِيُّ</div>
+      <div class="bkline">مِنْ كِتَابِ «السِّنْدِبَادِ الْبَحْرِيِّ» لِكَامِل كِيلَانِي</div>
+      <header class="chapter">
+        <h1 id="chT"></h1>
+        <div class="orn" aria-hidden="true"></div>
+      </header>
+      <div class="story" id="story"></div>
+      <nav class="pnav" aria-label="الصفحات"><button id="pPrev">السابق</button><span id="pNum"></span><button id="pNext">التالي</button></nav>
+    </section>
+  </main>
+
+  <div class="full v-tabs" id="full" role="dialog" aria-label="القاعدة">
+    <div class="top rtop">
+      <span class="running">الْقَاعِدَة</span>
+      <span class="grow"></span>
+      <button class="entog" aria-pressed="true" aria-label="Show English">EN</button>
+    <button class="quiet" id="fullX">القصة</button>
+    </div>
+    <div class="rbody" id="rbody">
+     <div class="rule on" data-l="0">
+      <header class="chapter">
+        <h1>أَنْوَاعُ الْكَلِمَةِ</h1>
+        <div class="orn" aria-hidden="true"></div>
+      </header>
+      <p class="lead">كُلُّ كَلِمَةٍ فِي الْعَرَبِيَّةِ نَوْعٌ وَاحِدٌ مِنْ ثَلَاثَةِ أَنْوَاعٍ: <span class="ism">اسْمٌ</span> أَوْ <span class="fil">فِعْلٌ</span> أَوْ <span class="harf">حَرْفٌ</span>.</p>
+      <p class="enl" lang="en">Every Arabic word is one of three kinds: a noun, a verb or a particle.</p>
+      <div class="hero">
+        <div class="klbl">مِثَالٌ مِنَ الْقِصَّةِ</div>
+        <div class="ex">
+          <span class="xw fil"><b>أُنْفِقُ</b><i>فِعْل</i></span>
+          <span class="xw harf"><b>عَلَى</b><i>حَرْف</i></span>
+          <span class="xw ism"><b>نَفْسِي</b><i>اسْم</i></span>
+        </div>
+      </div>
+      
+      
+
+      <div class="tabs">
+        <button class="ism on" data-k="ism">الِاسْم<em class="xe" lang="en">noun</em></button>
+        <button class="fil" data-k="fil">الْفِعْل<em class="xe" lang="en">verb</em></button>
+        <button class="harf" data-k="harf">الْحَرْف<em class="xe" lang="en">particle</em></button>
+      </div>
+
+      <section class="kind on" data-k="ism">
+        <div class="lbl">التَّعْرِيفُ</div>
+        <p>كَلِمَةٌ نُسَمِّي بِهَا شَخْصًا أَوْ شَيْئًا.</p>
+        <p class="enl" lang="en">A noun is a word we use to name a person or a thing.</p>
+        <div class="lbl">كَيْفَ أَعْرِفُهُ؟</div>
+        <p>إِذَا رَأَيْتَ <b class="ism">ال</b> فِي أَوَّلِ الْكَلِمَةِ أَوِ <b class="ism">التَّنْوِينَ</b> فِي آخِرِهَا فَهِيَ اسْمٌ.</p>
+        <div class="brk"><b class="ism">الْمَال</b><div><p>فِي أَوَّلِهَا <strong class="ism">ال</strong></p></div></div>
+        <div class="brk"><b class="ism">ثَرْوَةً</b><div><p>فِي آخِرِهَا <strong class="ism">تَنْوِين</strong></p></div></div>
+        <p class="enl" lang="en">A clue: if a word has “al” (the) at the start, or tanween (the doubled vowel mark) at the end, it is a noun.</p>
+        <div class="lbl">أَمْثِلَة</div>
+        <div class="egs ism"><span class="xw"><b>أَبِي</b></span><span class="xw"><b>الْمَال</b></span><span class="xw"><b>ثَرْوَةً</b></span></div>
+      </section>
+
+      <section class="kind" data-k="fil">
+        <div class="lbl">التَّعْرِيفُ</div>
+        <p>كَلِمَةٌ تَدُلُّ عَلَى حُصُولِ شَيْءٍ وَزَمَنِهِ.</p>
+        <p class="enl" lang="en">A verb tells you that something happens, and when.</p>
+        <div class="lbl">تَوْضِيح</div>
+        <div class="brk"><b class="fil">تَرَكَ</b><div><p>حَصَلَ <strong>التَّرْكُ</strong></p><p>وَزَمَنُهُ <strong>الْمَاضِي</strong></p></div></div>
+        <p class="enl" lang="en">“He left”: the leaving happened, and its time is the past.</p>
+        <div class="lbl">أَمْثِلَة</div>
+        <div class="egs fil"><span class="xw"><b>تَرَك</b></span><span class="xw"><b>أُنْفِق</b></span><span class="xw"><b>مَات</b></span></div>
+      </section>
+
+      <section class="kind" data-k="harf">
+        <div class="lbl">التَّعْرِيفُ</div>
+        <p>كَلِمَةٌ لَا يَظْهَرُ مَعْنَاهَا إِلَّا مَعَ غَيْرِهَا.</p>
+        <p class="enl" lang="en">A particle is a word whose meaning only shows next to other words.</p>
+        <div class="lbl">تَوْضِيح</div>
+        <div class="brk"><b class="harf">عَلَى</b><div><p>وَحْدَهَا: <strong>عَلَى مَاذَا؟</strong> لَا نَعْرِفُ.</p><p><strong>أُنْفِقُ <span class="harf">عَلَى</span> نَفْسِي</strong>: الْآنَ ظَهَرَ مَعْنَاهَا.</p></div></div>
+        <p class="enl" lang="en">“On” by itself: on what? We can’t tell. “I spend on myself”: now its meaning shows.</p>
+        <div class="lbl">أَمْثِلَة</div>
+        <div class="egs harf"><span class="xw"><b>عَلَى</b></span><span class="xw"><b>فِي</b></span><span class="xw"><b>مِنْ</b></span></div>
+      </section>
+     </div>
+     <div class="rule" data-l="1">
+      <header class="chapter">
+        <h1>أَقْسَامُ الْفِعْلِ</h1>
+        <div class="orn" aria-hidden="true"></div>
+      </header>
+      <p class="lead">يَنْقَسِمُ الْفِعْلُ إِلَى ثَلَاثَةِ أَقْسَامٍ: <span class="madi">مَاضٍ</span> وَ<span class="mud">مُضَارِعٌ</span> وَ<span class="amr">أَمْرٌ</span>.</p>
+      <p class="enl" lang="en">A verb is one of three kinds: past, present or command.</p>
+      <div class="hero">
+        <div class="klbl">مِثَالٌ مِنَ الْقِصَّةِ</div>
+        <div class="ex">
+          <span class="xw madi"><b>صَاحَ</b><i>مَاضٍ</i></span>
+          <span class="xw amr"><b>اُنْجُوا</b><i>أَمْر</i></span>
+          <span class="xw mud"><b>يَحُلّ</b><i>مُضَارِع</i></span>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="madi on" data-k="madi">الْمَاضِي<em class="xe" lang="en">past</em></button>
+        <button class="mud" data-k="mud">الْمُضَارِع<em class="xe" lang="en">present</em></button>
+        <button class="amr" data-k="amr">الْأَمْر<em class="xe" lang="en">command</em></button>
+      </div>
+
+      <section class="kind on" data-k="madi">
+        <div class="lbl">التَّعْرِيفُ</div>
+        <p>فِعْلٌ يَدُلُّ عَلَى حُصُولِ شَيْءٍ فِي زَمَنٍ مَضَى.</p>
+        <p class="enl" lang="en">A past verb tells you that something happened in a time that has passed.</p>
+        <div class="lbl">تَوْضِيح</div>
+        <div class="brk"><b class="madi">نَزَلَ</b><div><p>حَصَلَ <strong>النُّزُولُ</strong></p><p>فِي <strong>زَمَنٍ مَضَى</strong></p></div></div>
+        <p class="enl" lang="en">“He went ashore”: the going ashore happened, in a time that has passed.</p>
+        <div class="lbl">أَمْثِلَة</div>
+        <div class="egs madi"><span class="xw"><b>نَزَل</b></span><span class="xw"><b>صَاح</b></span><span class="xw"><b>غَرِق</b></span></div>
+      </section>
+
+      <section class="kind" data-k="mud">
+        <div class="lbl">التَّعْرِيفُ</div>
+        <p>فِعْلٌ يَدُلُّ عَلَى حُصُولِ شَيْءٍ فِي الْحَالِ أَوِ الِاسْتِقْبَالِ.</p>
+        <p class="enl" lang="en">A present verb tells you that something is happening now, or will happen later.</p>
+        <div class="lbl">تَوْضِيح</div>
+        <div class="brk"><b class="mud">نَطْبُخ</b><div><p>يَحْصُلُ <strong>الطَّبْخُ</strong></p><p>فِي <strong>الِاسْتِقْبَالِ</strong></p></div></div>
+        <p class="enl" lang="en">“We cook”: they lit the fire in order to cook, so the cooking comes later.</p>
+        <div class="lbl">أَوَّلُهُ</div>
+        <p>لَا بُدَّ أَنْ يَكُونَ مَبْدُوءًا بِحَرْفٍ مِنْ هَذِهِ الْأَرْبَعَةِ: <span style="white-space:nowrap"><b class="mud">أ</b> ، <b class="mud">ن</b> ، <b class="mud">ي</b> ، <b class="mud">ت</b></span></p>
+        <p class="enl" lang="en">It always starts with one of four letters: alif, noon, yaa or taa.</p>
+        <div class="egs mud lt"><span class="xw"><b>أُنْفِق</b><i>أَوَّلُهُ <strong>أ</strong></i></span><span class="xw"><b>نَبِيع</b><i>أَوَّلُهُ <strong>ن</strong></i></span><span class="xw"><b>يَحُلّ</b><i>أَوَّلُهُ <strong>ي</strong></i></span></div>
+      </section>
+
+      <section class="kind" data-k="amr">
+        <div class="lbl">التَّعْرِيفُ</div>
+        <p>فِعْلٌ يُطْلَبُ بِهِ حُصُولُ شَيْءٍ.</p>
+        <p class="enl" lang="en">A command verb asks for something to happen.</p>
+        <div class="lbl">تَوْضِيح</div>
+        <div class="brk"><b class="amr">اُنْجُوا</b><div><p>الرُّبَّانُ <strong>يَطْلُبُ</strong></p><p>حُصُولَ <strong>النَّجَاةِ</strong></p></div></div>
+        <p class="enl" lang="en">“Save yourselves!”: the captain is asking for the escape to happen.</p>
+        <div class="lbl">أَمْثِلَة</div>
+        <div class="egs amr"><span class="xw"><b>اُنْجُوا</b></span><span class="xw"><b>اُكْتُبْ</b></span><span class="xw"><b>اِنْطَلِقْ</b></span></div>
+      </section>
+     </div>
+    </div>
+    <nav class="rnav" id="rNav" hidden><button id="rNext">التالي</button></nav>
+  </div>
+
+  <div class="welcome outro" id="outro" role="dialog" aria-label="شكرا">
+   <form class="oform" id="oform" novalidate>
+    <div class="otop"><button type="button" class="oback" id="oBack">→ رجوع</button><button type="button" class="oback orst">من البداية ↻</button></div>
+    <h1 class="wpitch">شكرا لك</h1>
+    <p class="wsub">رأيك يهمنا</p>
+    <p class="oen" lang="en">Your feedback is valuable to us.</p>
+    <div class="ofield">
+      <label for="oMsg">ما رأيك؟ وماذا تغير؟</label>
+      <p class="oen" lang="en">Any thoughts, or anything you would change?</p>
+      <textarea id="oMsg" dir="auto" maxlength="2000"></textarea>
+    </div>
+    <div class="ofield">
+      <label for="oMail">أخبرني عند إضافة المزيد <small>(اختياري)</small></label>
+      <p class="oen" lang="en">Leave your email to hear when there is more (optional).</p>
+      <input id="oMail" type="email" dir="ltr" autocomplete="email" inputmode="email" placeholder="Email">
+      <input id="oName" type="text" dir="auto" autocomplete="given-name" maxlength="80" placeholder="Name (optional)">
+    </div>
+    <p class="oerr" id="oErr" role="alert"></p>
+    <div class="wgap" style="flex:1;min-height:0"></div>
+    <button class="wgo" id="oSend" disabled>أرسل</button>
+   </form>
+   <div class="odone">
+    <div class="tick" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <h1 class="wpitch">وصلت رسالتك</h1>
+    <p class="wsub">شكرا على وقتك.</p>
+    <p class="oen" lang="en">Got it. Thank you for your time.</p>
+    <button type="button" class="orst obig">ابدأ من جديد ↻</button>
+   </div>
+  </div>
+
+  <div class="welcome on" id="welcome" role="dialog" aria-label="مرحبا">
+   <div class="wv" id="wv">
+    <div class="wpg wp1">
+    <div class="wlogo"><img src="nahw-mark.png" alt="نحو"></div>
+    <h1 class="wpitch">تعلم النحو بطريقة سلسة</h1>
+    <p class="wsub">اقرأ قصصا مشوقة وتحسن شيئا فشيئا</p>
+    <div class="wen" lang="en"><b>Arabic grammar made easy</b><span>Read captivating stories and improve, little by little.</span></div>
+    <div class="wgap"></div>
+    <div class="wdots" aria-hidden="true"><i class="on"></i><i></i></div>
+    <button class="wgo wnext">التالي</button>
+    </div>
+    <div class="wpg wp2">
+    <svg class="wart" viewBox="0 0 160 124" aria-hidden="true" fill="none" stroke="#8f5d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M50 60 L112 10 C121 30 120 52 108 70 C88 62 68 59 50 60 Z" fill="#f6ecd9"/>
+      <path d="M44 65 L118 5"/>
+      <path d="M82 80 L85 33"/>
+      <path d="M24 76 C44 82 112 84 140 66 C136 86 120 96 86 96 C58 96 36 92 24 76 Z" fill="#f6ecd9"/>
+      <path d="M40 86 C62 90 104 90 128 80" stroke-width="1.4" opacity=".6"/>
+      <path d="M10 110 q7 -6 14 0 t14 0 t14 0 t14 0 t14 0 t14 0 t14 0 t14 0 t14 0 t14 0"/>
+      <path d="M38 120 q7 -6 14 0 t14 0 t14 0 t14 0 t14 0 t14 0" opacity=".45"/>
+    </svg>
+    <h1>السِّنْدِبَادُ الْبَحْرِيُّ</h1>
+    <div class="wby">كَامِل كِيلَانِي</div>
+    <div class="orn" aria-hidden="true"></div>
+    <p class="wsub">الرِّحْلَةُ الْأُولَى</p>
+    <div class="wgap"></div>
+    <div class="wdots" aria-hidden="true"><i></i><i class="on"></i></div>
+    <button class="wgo">ابدأ القراءة</button>
+    </div>
+   </div>
+   <div class="wv" data-v="a">
+    <h1 class="wpitch">اِفْهَمِ النَّحْوَ وَأَنْتَ تَقْرَأُ</h1>
+    <p class="enl" lang="en">Understand Arabic grammar while you read.</p>
+    <div class="wgap"></div>
+    <div class="wrow">
+      <div class="wsamp"><span class="ism">أَبِي</span></div>
+      <div><p>اِضْغَطْ عَلَى كَلِمَةٍ مُلَوَّنَةٍ لِتَعْرِفَ نَوْعَهَا.</p><p class="enl" lang="en">Tap a coloured word to see what kind of word it is.</p></div>
+    </div>
+    <div class="wrow">
+      <div class="wsamp"><span class="g">طَائِشًا</span></div>
+      <div><p>اِضْغَطْ عَلَى كَلِمَةٍ تَحْتَهَا نُقَطٌ لِتَعْرِفَ مَعْنَاهَا.</p><p class="enl" lang="en">Tap a dotted word for its meaning.</p></div>
+    </div>
+    <div class="wrow">
+      <div class="wsamp"><span class="pill">الْقَاعِدَة</span></div>
+      <div><p>اِضْغَطْ عَلَى «الْقَاعِدَة» لِتَقْرَأَ قَاعِدَةَ الصَّفْحَةِ.</p><p class="enl" lang="en">Tap the rule button to read the rule this page teaches.</p></div>
+    </div>
+    <div class="wbook">
+      <span class="wk">الْكِتَابُ الْأَوَّلُ</span>
+      <div><b>السِّنْدِبَادُ الْبَحْرِيُّ</b> <span class="wk">· كَامِل كِيلَانِي</span></div>
+      <p class="enl" lang="en">The first book: Sinbad the Sailor, by Kamel Kilani.</p>
+    </div>
+    <div class="wgap"></div>
+    <button class="wgo">ابدأ القراءة</button>
+   </div>
+   <div class="wv" data-v="b">
+    <div class="wpg wp1">
+    <h1 class="wpitch">النَّحْوُ دَاخِلَ الْقِصَّةِ</h1>
+    <p class="enl" lang="en">Grammar, inside the story.</p>
+    <p class="wsub">تَقْرَأُ نَصًّا أَدَبِيًّا، وَتَرَى كُلَّ قَاعِدَةٍ فِي جُمْلَتِهَا.</p>
+    <p class="enl" lang="en">You read real literature and see each rule at work in its sentence.</p>
+    <div class="wspec">فَلَمَّا مَاتَ <span class="fil">تَرَكَ</span> لِي ثَرْوَةً <span class="g">طَائِلَةً</span></div>
+    <div class="wrow nos">
+      <div><p>اِضْغَطْ عَلَى كَلِمَةٍ مُلَوَّنَةٍ لِتَعْرِفَ نَوْعَهَا.</p><p class="enl" lang="en">Tap a coloured word to see what kind of word it is.</p></div>
+    </div>
+    <div class="wrow nos">
+      <div><p>اِضْغَطْ عَلَى كَلِمَةٍ تَحْتَهَا نُقَطٌ لِتَعْرِفَ مَعْنَاهَا.</p><p class="enl" lang="en">Tap a dotted word for its meaning.</p></div>
+    </div>
+    <div class="wrow nos">
+      <div><p>اِضْغَطْ عَلَى «الْقَاعِدَة» لِتَقْرَأَ قَاعِدَةَ الصَّفْحَةِ.</p><p class="enl" lang="en">Tap the rule button to read the rule this page teaches.</p></div>
+    </div>
+    <div class="wgap"></div>
+    <button class="wgo wnext">التالي</button>
+    </div>
+    <div class="wpg wp2">
+    <span class="wk">الْكِتَابُ الْأَوَّلُ</span>
+    <h1>السِّنْدِبَادُ الْبَحْرِيُّ</h1>
+    <div class="wby">كَامِل كِيلَانِي</div>
+    <div class="orn" aria-hidden="true"></div>
+    <p class="wsub">حِكَايَةٌ مِنْ «أَلْفِ لَيْلَةٍ وَلَيْلَةٍ» كَتَبَهَا كَامِل كِيلَانِي لِلصِّغَارِ.</p>
+    <p class="enl" lang="en">A tale from the Thousand and One Nights, retold for young readers by Kamel Kilani. It is the first book in this preview.</p>
+    <div class="wgap"></div>
+    <button class="wgo">ابدأ القراءة</button>
+    </div>
+   </div>
+   <div class="wv" data-v="c">
+    <h1 class="wpitch">اِقْرَأْ، وَالنَّحْوُ يَأْتِي مَعَ الْقِرَاءَةِ</h1>
+    <p class="enl" lang="en">Read, and the grammar comes along.</p>
+    <div class="wgap"></div>
+    <div class="wrow">
+      <div class="wsamp"><span class="ism">أَبِي</span></div>
+      <div><p>اِضْغَطْ عَلَى كَلِمَةٍ مُلَوَّنَةٍ لِتَعْرِفَ نَوْعَهَا.</p><p class="enl" lang="en">Tap a coloured word to see what kind of word it is.</p></div>
+    </div>
+    <div class="wrow">
+      <div class="wsamp"><span class="g">طَائِشًا</span></div>
+      <div><p>اِضْغَطْ عَلَى كَلِمَةٍ تَحْتَهَا نُقَطٌ لِتَعْرِفَ مَعْنَاهَا.</p><p class="enl" lang="en">Tap a dotted word for its meaning.</p></div>
+    </div>
+    <div class="wrow">
+      <div class="wsamp"><span class="pill">الْقَاعِدَة</span></div>
+      <div><p>اِضْغَطْ عَلَى «الْقَاعِدَة» لِتَقْرَأَ قَاعِدَةَ الصَّفْحَةِ.</p><p class="enl" lang="en">Tap the rule button to read the rule this page teaches.</p></div>
+    </div>
+    <div class="wgap"></div>
+    <button class="wgo">ابدأ القراءة</button>
+   </div>
+  </div>
+
+  <div class="pop c-full k-head" id="pop" role="dialog" aria-live="polite">
+    <div class="row"><span id="pk"></span><span class="word" id="pw"></span><button class="x" id="px">إغلاق</button></div>
+    <div id="pt"></div>
+    <p id="pn"></p>
+    <p id="pc" class="clue"></p>
+    <p id="pe" class="en" dir="ltr" lang="en"></p>
+    <div id="pg"></div>
+    <button id="pr" class="more" hidden>اقرأ القاعدة</button>
+  </div>
+</div>
+
+<script>
+const NAME={ism:'اسم',fil:'فعل',harf:'حرف'};
+
+/* story page: plain strings, {w} highlighted word, {g} word with a meaning */
+const W=(t,k,p)=>({t,k,p}), G=(t,n,e)=>({t,g:n,e}), BR={br:1};
+/* lessons: each is a run of story pages plus its rule page (.rule[data-l]). HEAD: chapter title shown on the page where a chapter starts.
+   Lesson 2 colours verbs only; k says which kind (madi / mud / amr), each a shade of the verb family. p = a joined prefix kept in ink (لِ). */
+const LES=[{from:0,n:3},{from:3,n:3}];
+const HEAD={0:['١','السِّنْدِبَادُ بَعْدَ وَفَاةِ أَبِيهِ'],3:['٢','دُوَارُ الْبَحْرِ'],4:['٣','عَلَى ظَهْرِ حُوتٍ']};
+const COL={ism:'ism',fil:'fil',harf:'harf',madi:'madi',mud:'mud',amr:'amr'};
+/* one scene, split into short pages */
+const PAGES=[[
+  'كَانَ ',W('أَبِي','ism'),
+  ' مِنْ كِبَارِ تُجَّارِ «بَغْدَادَ»، فَلَمَّا مَاتَ ',
+  W('تَرَكَ','fil'),' لِي ثَرْوَةً ',
+  G('طَائِلَةً','كَبِيرَةً جِدًّا','vast, enormous'),' – وَكُنْتُ حِينَئِذٍ شَابًّا ',
+  G('طَائِشًا','لَا يُفَكِّرُ قَبْلَ أَنْ يَتَصَرَّفَ','reckless'),' – فَأَخَذْتُ أُنْفِقُ ',
+  W('عَلَى','harf'),
+  ' نَفْسِي وَعَلَى أَصْحَابِي – ',G('عَنْ سَعَةٍ','بِكَثْرَةٍ وَدُونَ حِسَابٍ','freely, lavishly'),
+  ' – مِنْ هَذَا ',W('الْمَالِ','ism'),
+  ' الَّذِي لَمْ ',G('أَتَكَبَّدْ','أَتْعَبْ وَأَتَحَمَّلِ الْمَشَقَّةَ','to endure, to suffer'),' ',
+  W('فِي','harf'),
+  ' جَمْعِهِ أَيَّ ',G('عَنَاءٍ','تَعَبٍ','hardship, effort'),
+  '، وَظَلِلْتُ عَلَى ذَلِكَ ',W('مُدَّةً','ism'),' طَوِيلَةً مِنَ الزَّمَنِ، دُونَ أَنْ ',
+  W('أَتَدَبَّرَ','fil'),' ',
+  G('عَوَاقِبَ','نَتَائِجَ','consequences'),' هَذَا ',G('الْإِسْرَافِ','صَرْفِ الْمَالِ بِلَا حِسَابٍ','wasteful spending'),'.'
+],[
+  W('ثُمَّ','harf'),' انْتَبَهْتُ مِنْ ',G('غَفْلَتِي','عَدَمِ انْتِبَاهِي','my heedlessness'),' – ذَاتَ ',W('يَوْمٍ','ism'),
+  ' – فَرَأَيْتُ مَالِي لَمْ يَبْقَ مِنْهُ إِلَّا الْقَلِيلُ، وَعَلِمْتُ أَنَّنِي – إِذَا ظَلِلْتُ عَلَى هَذِهِ الْحَالِ – ',
+  W('ضَاعَ','fil'),' كُلُّ مَا أَمْلِكُ، وَكَانَ عَاقِبَتِي ',G('الْإِفْلَاسُ','ضَيَاعُ الْمَالِ كُلِّهِ','bankruptcy'),
+  ' وَالْخَرَابُ. وَرُبَّمَا ',G('اضْطُرِرْتُ','أُجْبِرْتُ','I was forced'),' ',W('إِلَى','harf'),
+  ' سُؤَالِ النَّاسِ. ',G('فَجَزِعْتُ','فَخِفْتُ وَحَزِنْتُ','so I was alarmed'),
+  ' مِنْ هَذِهِ الْعَاقِبَةِ السَّيِّئَةِ، وَقُلْتُ لِنَفْسِي: «إِنَّ ',W('الْفَقْرَ','ism'),
+  ' – فِي آخِرِ أَيَّامِ الْإِنْسَانِ – وَاحْتِمَالَ ',G('ذُلِّ','هَوَانِ','the humiliation of'),
+  ' السُّؤَالِ، مِمَّا لَا تَرْضَاهُ نَفْسُ الْكَرِيمِ، وَإِنَّ ',W('الْكَسَلَ','ism'),' مِفْتَاحُ الْفَقْرِ».'
+],[
+  'وَذَكَرْتُ تِلْكَ ',W('الْحِكْمَةَ','ism'),' الصَّادِقَةَ الَّتِي يَقُولُهَا النَّاسُ: «مَنْ لَمْ يَرْكَبِ ',
+  G('الْأَهْوَالَ','الْمَخَاطِرَ الْمُخِيفَةَ','terrors, great dangers'),' لَمْ يَنَلِ ',
+  G('الرَّغَائِبَ','مَا يَتَمَنَّاهُ','the things one longs for'),'» ',G('فَعَزَمْتُ','فَقَرَّرْتُ','so I resolved'),' ',
+  W('عَلَى','harf'),' السَّفَرِ، وَبِعْتُ كُلَّ مَا ',W('بَقِيَ','fil'),' لَدَيَّ مِنْ ',W('مَتَاعٍ','ism'),
+  '، وَاشْتَرَيْتُ بِثَمَنِهِ ',G('بَضَائِعَ','سِلَعًا لِلْبَيْعِ','goods to sell'),' ',
+  G('أَتَّجِرُ','أَبِيعُ وَأَشْتَرِي','I trade'),' فِيهَا، وَسَافَرْتُ – مَعَ جَمَاعَةٍ مِنَ التُّجَّارِ – ',
+  W('مِنْ','harf'),' مَدِينَةِ «بَغْدَادَ» حَتَّى وَصَلْنَا إِلَى مَدِينَةِ «الْبَصْرَةِ» حَيْثُ ',
+  W('أَقْلَعَتْ','fil'),' بِنَا ',W('سَفِينَةٌ','ism'),' كَبِيرَةٌ، وَسَارَتْ ',W('فِي','harf'),
+  ' طَرِيقِ الْخَلِيجِ الْفَارِسِيِّ.'
+],[
+  'وَكَانَتْ هَذِهِ هِيَ أَوَّلَ رِحْلَةٍ لِي، فَلَمْ أَكَدْ أَرْكَبُ الْبَحْرَ حَتَّى ',
+  G('اعْتَرَانِي','أَصَابَنِي','came over me'),' ',G('دُوَارٌ','دَوْخَةٌ يَشْعُرُ بِهَا رَاكِبُ الْبَحْرِ','dizziness, seasickness'),' ',
+  W('أَفَقْتُ','madi'),' مِنْهُ بَعْدَ قَلِيلٍ مِنَ الزَّمَنِ، ثُمَّ ',G('أَلِفْتُ','تَعَوَّدْتُ عَلَى','I got used to'),
+  ' هَوَاءَ الْبَحْرِ – بَعْدَ ذَلِكَ – ',W('عَادَتْ','madi','وَ'),' إِلَيَّ صِحَّتِي.',BR,
+  'وَظَلَّتِ السَّفِينَةُ سَائِرَةً بِنَا مِنْ جَزِيرَةٍ إِلَى جَزِيرَةٍ، وَمِنْ بَلَدٍ إِلَى بَلَدٍ، وَنَحْنُ ',
+  W('نَبِيعُ','mud'),' ',W('نَشْتَرِي','mud','وَ'),' فِي كُلِّ مَكَانٍ ',G('حَلَلْنَا بِهِ','نَزَلْنَا فِيهِ','we stopped at'),'.'
+],[
+  'وَبَيْنَمَا نَحْنُ سَائِرُونَ فِي ',G('عُرْضِ الْبَحْرِ','وَسَطِ الْبَحْرِ، بَعِيدًا عَنِ الشَّاطِئِ','the open sea'),'، إِذْ ',
+  G('لَاحَتْ','ظَهَرَتْ','appeared'),' لَنَا جَزِيرَةٌ صَغِيرَةٌ مُرْتَفِعَةٌ عَنْ سَطْحِ الْمَاءِ فَاقْتَرَبْنَا مِنْهَا، ',
+  W('نَزَلَ','madi','وَ'),' بِهَا بَعْضُ التُّجَّارِ – وَنَزَلْتُ مَعَهُمْ – ',W('بَقِينَا','madi','وَ'),
+  ' عَلَى هَذِهِ الْجَزِيرَةِ زَمَنًا وَنَحْنُ ',G('نَلْهُو','نَتَسَلَّى','we amuse ourselves'),' ',W('نَلْعَبُ','mud','وَ'),' حَتَّى ',
+  W('جَاءَ','madi'),' وَقْتُ الْغَدَاءِ، فَأَتَيْنَا بِخُشُبٍ مِنَ السَّفِينَةِ ',G('وَأَوْقَدْنَا','وَأَشْعَلْنَا','and we lit'),
+  ' بِهَا النَّارَ ',W('نَطْبُخَ','mud','لِ'),' عَلَيْهَا طَعَامَنَا،'
+],[
+  'وَلَمْ نَكَدْ نُوقِدُ النَّارَ حَتَّى ',W('اهْتَزَّتْ','madi'),' بِنَا الْجَزِيرَةُ اهْتِزَازًا ',G('عَنِيفًا','شَدِيدًا قَوِيًّا','violent'),
+  '، فَصَرَخْنَا مِنَ ',G('الْفَزَعِ','الْخَوْفِ الشَّدِيدِ','terror'),' وَالرُّعْبِ ',W('صَاحَ','madi','وَ'),' بِنَا ',
+  G('رُبَّانُ','قَائِدُ','the captain of'),' السَّفِينَةِ: «',W('اُنْجُوا','amr'),' بِأَنْفُسِكُمْ قَبْلَ أَنْ ',W('يَحُلَّ','mud'),
+  ' بِكُمُ ',G('الْهَلَاكُ','الْمَوْتُ','doom, death'),'!»',BR,
+  'وَلَمْ يَكَدْ ',G('يُتِمُّ','يُكْمِلُ','to finish'),' قَوْلَهُ حَتَّى ',W('غَاصَتِ','madi'),
+  ' الْجَزِيرَةُ كُلُّهَا فِي الْبَحْرِ مَرَّةً وَاحِدَةً، فَأَسْرَعَ إِلَى السَّفِينَةِ مَنْ كَانَ قَرِيبًا مِنْهَا فَنَجَا ',
+  W('غَرِقَ','madi','وَ'),' الْبَاقُونَ.'
+]];
+let cur=0;
+
+const $=id=>document.getElementById(id);
+
+function renderStory(){
+  const el=$('story'); el.innerHTML='';
+  PAGES[cur].forEach(x=>{
+    if(x===BR){const s=document.createElement('span');s.className='pbr';el.append(s);return}
+    if(typeof x==='string'){
+      const m=x.match(/^[،.؛:!؟]/), last=el.lastElementChild;
+      if(m&&last&&last.tagName==='BUTTON'){const n=document.createElement('span');n.style.whiteSpace='nowrap';last.replaceWith(n);n.append(last,m[0]);x=x.slice(1)}
+      /* proper names: Kilani's «…» marks drawn small and soft, kept on one line with the name */
+      x.split(/(«[^»]*»)/).forEach(t=>{if(t[0]!=='«'){if(t)el.append(t);return}
+        const n=document.createElement('span');n.className='pn';n.innerHTML='<i class="qm">«</i>'+t.slice(1,-1)+'<i class="qm">»</i>';el.append(n)});return}
+    const b=document.createElement('button'); b.textContent=x.t;
+    if(x.k){b.className='w bg-'+COL[x.k];
+      /* joined prefix: stays in ink inside the same button so it never wraps away from its word; a joining letter (لِ) gets zero-width joiners so the letters stay connected across the colour change */
+      if(x.p){const j=x.p==='وَ'?'':'\u200d';b.innerHTML='<span class="pre">'+x.p+j+'</span>'+j+x.t}
+      b.onclick=()=>{pop(x.t,'',x.n,x);b.classList.add('sel')}}
+    else{b.className='g'; b.onclick=()=>{pop(x.t,'<span class="kicker">الْمَعْنَى</span>',x.g);$('pe').textContent=x.e||'';b.classList.add('sel')}}
+    el.append(b);
+  });
+  const f=el.querySelector('.w');if(f&&!cur)f.classList.add('first');
+  const h=HEAD[cur], L=LES[les()];
+  document.querySelector('.screen .chapter').style.display=h?'':'none';
+  if(h)$('chT').innerHTML='<span class="num">('+h[0]+')</span> '+h[1];
+  $('pNum').textContent=AR[cur-L.from]+' من '+AR[L.n-1];
+  $('pPrev').disabled=cur===0;
+  /* on a lesson's last page the next button leads to its rule page */
+  $('pNext').textContent=atEnd()?'القاعدة':'التالي';
+}
+const les=()=>LES.findIndex(l=>cur<l.from+l.n), atEnd=()=>{const l=LES[les()];return cur===l.from+l.n-1};
+const AR=['١','٢','٣','٤','٥','٦'];
+function go(n){closePop();cur=Math.max(0,Math.min(PAGES.length-1,n));renderStory();$('main').scrollTop=0}
+const ENK={ism:'noun',fil:'verb',harf:'particle',madi:'past verb',mud:'present verb',amr:'command verb'};
+/* grammar card: no explanation of our own. Kind pill, the word, and the book's definition of that kind word for word (same text as the rule page), then the link to the rule. */
+const KV={ism:'اسْم',fil:'فِعْل',harf:'حَرْف',madi:'فِعْل مَاضٍ',mud:'فِعْل مُضَارِع',amr:'فِعْل أَمْر'}, KR={ism:'الِاسْمِ',fil:'الْفِعْلِ',harf:'الْحَرْفِ'};
+const DEF={
+ ism:['كَلِمَةٌ نُسَمِّي بِهَا شَخْصًا أَوْ شَيْئًا.','A noun is a word we use to name a person or a thing.'],
+ fil:['كَلِمَةٌ تَدُلُّ عَلَى حُصُولِ شَيْءٍ وَزَمَنِهِ.','A verb tells you that something happens, and when.'],
+ harf:['كَلِمَةٌ لَا يَظْهَرُ مَعْنَاهَا إِلَّا مَعَ غَيْرِهَا.','A particle is a word whose meaning only shows next to other words.'],
+ madi:['فِعْلٌ يَدُلُّ عَلَى حُصُولِ شَيْءٍ فِي زَمَنٍ مَضَى.','A past verb tells you that something happened in a time that has passed.'],
+ mud:['فِعْلٌ يَدُلُّ عَلَى حُصُولِ شَيْءٍ فِي الْحَالِ أَوِ الِاسْتِقْبَالِ.','A present verb tells you that something is happening now, or will happen later.'],
+ amr:['فِعْلٌ يُطْلَبُ بِهِ حُصُولُ شَيْءٍ.','A command verb asks for something to happen.']
+};
+const PAUSE={'الْفَقْرَ':'الْفَقْر','الْكَسَلَ':'الْكَسَل','الْحِكْمَةَ':'الْحِكْمَة','الْمَالِ':'الْمَال','أَتَدَبَّرَ':'أَتَدَبَّر','نَطْبُخَ':'نَطْبُخ','يَحُلَّ':'يَحُلّ','غَاصَتِ':'غَاصَتْ'};
+function pop(w,t,n,o={}){document.querySelector('.app').classList.add('tapped');document.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));
+  $('pw').textContent=w;const c=COL[o.k]||'';$('pw').className='word '+c;$('pt').innerHTML=t;$('pn').textContent=n;
+  $('pc').innerHTML=o.c?'<span class="kicker">كَيْفَ عَرَفْنَا؟</span> '+o.c:'';
+  $('pe').textContent=o.k?ENK[o.k]+' · '+o.e:'';
+  $('pr').hidden=!o.k;$('pr').dataset.k=o.k||'';
+  const cd=o.k&&DEF[o.k];
+  $('pk').innerHTML=o.k?`<span class="tag bg-${c}">${KV[o.k]}</span>`:'';
+  $('pg').innerHTML=cd?`<div class="brk"><b class="${c}">${PAUSE[w]||w}<i>${KV[o.k]}</i></b><div><h3 class="kh ${c}">${KV[o.k]}</h3><p>${cd[0]}</p></div></div><p class="enl" lang="en">${cd[1]}</p>`:'';
+  $('pop').classList.toggle('gram',!!o.k);$('pop').classList.add('on')}
+function closePop(){document.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));$('pop').classList.remove('on')}
+$('px').onclick=closePop;
+
+/* the rule page shows the current lesson's rule; opened from a lesson's last page it also offers the next lesson */
+function openRule(){closePop();const l=les();
+  document.querySelectorAll('.rule').forEach(r=>r.classList.toggle('on',+r.dataset.l===l));
+  $('rNav').hidden=!atEnd();
+  $('full').classList.add('on');$('rbody').scrollTop=0}
+$('ruleBtn').onclick=openRule;
+$('rNext').onclick=()=>{if(les()<LES.length-1){$('full').classList.remove('on');go(LES[les()+1].from)}else{$('outro').classList.add('on');$('outro').scrollTop=0}};
+/* outro: one feedback box, optional email and name. PREVIEW ONLY: nothing is sent or saved yet. */
+{const oM=$('oMsg'),oE=$('oMail'),oN=$('oName'),okMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+ const chk=()=>{$('oSend').disabled=!(oM.value.trim()||oE.value.trim()||oN.value.trim());$('oErr').textContent=''};
+ [oM,oE,oN].forEach(i=>i.addEventListener('input',chk));
+ $('oBack').onclick=()=>$('outro').classList.remove('on');
+ /* restart: back to the welcome screen and the first story page, with a clean form */
+ document.querySelectorAll('.orst').forEach(b=>b.onclick=()=>{$('oform').reset();chk();$('outro').classList.remove('on','sent');$('full').classList.remove('on');go(0);$('wv').classList.remove('p2');$('welcome').classList.add('on')});
+ $('oform').addEventListener('submit',e=>{e.preventDefault();const m=oE.value.trim();
+  if(m?!okMail(m):oN.value.trim()){$('oErr').textContent=m?'تحقق من البريد الإلكتروني.':'أضف بريدك مع الاسم، أو اتركهما فارغين.';oE.focus();return}
+  $('outro').classList.add('sent');$('outro').scrollTop=0})}
+$('fullX').onclick=()=>$('full').classList.remove('on');
+renderStory();
+$('pPrev').onclick=()=>go(cur-1);$('pNext').onclick=()=>atEnd()?openRule():go(cur+1);
+
+const app=document.querySelector('.app');
+/* tap anywhere on the page to close the card */
+$('main').addEventListener('click',e=>{if(!e.target.closest('button'))closePop()});
+
+/* rule page: one-at-a-time tabs */
+function showKind(k){const r=document.querySelector(`.kind[data-k="${k}"]`).closest('.rule');
+  r.querySelectorAll('.tabs button,.kind').forEach(x=>x.classList.toggle('on',x.dataset.k===k))}
+$('rbody').addEventListener('click',e=>{const b=e.target.closest('.tabs button');if(b)showKind(b.dataset.k)});
+$('pr').onclick=()=>{showKind($('pr').dataset.k);openRule()};
+/* show / hide English everywhere; remembered on this device */
+function setEn(on){app.classList.toggle('en-off',!on);document.querySelectorAll('.entog').forEach(b=>b.setAttribute('aria-pressed',on));try{localStorage.setItem('nahw-en',on?'1':'0')}catch(e){}}
+document.querySelectorAll('.entog').forEach(b=>b.onclick=()=>setEn(app.classList.contains('en-off')));
+try{if(localStorage.getItem('nahw-en')==='0')setEn(false)}catch(e){}
+/* welcome screen: start button; preview-only "show again" */
+$('welcome').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.classList.contains('wnext'))$('wv').classList.add('p2');else if(b.classList.contains('wgo'))$('welcome').classList.remove('on')});
+$('wShow').addEventListener('click',()=>$('wv').classList.remove('p2'));
+$('wShow').onclick=()=>{closePop();$('full').classList.remove('on');$('welcome').classList.add('on')};
+$('rShow').onclick=()=>{closePop();$('welcome').classList.remove('on');$('full').classList.add('on')};
+/* Rafik 2026-12-09: the preview always opens on the welcome screen; do not skip it */
+</script>
+</body>
+</html>
