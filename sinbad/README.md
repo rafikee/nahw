@@ -218,7 +218,15 @@ to two endpoints. It never changes or blocks the page.
 
 The session id is an anonymous UUID in `localStorage["nahw-sinbad-session"]`.
 These tables are separate from the lesson app's (`events`, `feedback`), so the
-old numbers stay comparable. `scripts/prod-stats.sh` prints the reader funnel
+old numbers stay comparable.
+
+Each saved outro submission also pushes a notice to Rafik's phone through ntfy
+([`lib/notify.ts`](../lib/notify.ts)): the comment and the name, never the
+email address, because ntfy's public server is readable by anyone who knows the
+topic. The topic URL is the `NTFY_URL` env var in Coolify; unset, nothing is
+sent. The honeypot and rejected submissions send nothing.
+
+`scripts/prod-stats.sh` prints the reader funnel
 and outro counts. One test row in `sinbad_events` has session id
 `deploy-check-20261209`; leave it out of any count.
 
