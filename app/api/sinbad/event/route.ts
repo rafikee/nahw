@@ -5,8 +5,9 @@ export const runtime = "nodejs";
 
 const SESSION_RE = /^[A-Za-z0-9-]{1,60}$/;
 
-/** open → start (left the welcome screen) → page N → rule (lesson N) → outro (reached the feedback form). */
-const VALID_KINDS = new Set(["open", "start", "page", "rule", "outro"]);
+/** open → start (left the welcome screen) → page N → rule (lesson N) → outro (reached the feedback form).
+ *  listen (page N): the reader started the read-aloud on that page. */
+const VALID_KINDS = new Set(["open", "start", "page", "rule", "outro", "listen"]);
 
 type Body = {
   kind?: unknown;

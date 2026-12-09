@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>السندباد: المعاينة الأولى</title>
-<meta name="claude:search" content="A phone-sized, Arabic-only preview of one story page from Kamel Kilani's Sinbad the Sailor, used to teach grammar. The reader taps a few highlighted words to learn what kind of word each is, taps dotted words for meanings, and opens a rule page on noun, verb and particle from a small button. It opens on a welcome screen that shows what to tap. An EN button shows or hides English help. It is laid out as a quiet book page. Pale page, right to left. Also called the nahw Sinbad prototype mockup.">
+<meta name="claude:search" content="A phone-sized, Arabic-only preview of one story page from Kamel Kilani's Sinbad the Sailor, used to teach grammar. The reader taps a few highlighted words to learn what kind of word each is, taps dotted words for meanings, and opens a rule page on noun, verb and particle from a small button. It opens on a welcome screen that shows what to tap. An EN button shows or hides English help. A listen button reads the page aloud and lights up each word as it is spoken. It is laid out as a quiet book page. Pale page, right to left. Also called the nahw Sinbad prototype mockup.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -315,6 +315,22 @@ main{padding:10px 30px 28px}
 .strip button{border:1px solid #47657a;border-radius:999px;padding:4px 12px;color:#c9d6df}
 .strip button.on{background:#f3ead6;border-color:#f3ead6;color:var(--sea);font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* read aloud: the word being read gets a soft brass wash; the listen pill sits beside «القاعدة» */
+.story .rw{border-radius:4px;transition:background-color .1s,box-shadow .1s}
+.story .rw.on{background:#f5e3b8;box-shadow:0 0 0 3px #f5e3b8}
+.top{gap:8px}
+#listenBtn{display:inline-flex;align-items:center;gap:6px;padding-inline:13px}
+#listenBtn svg{width:13px;height:13px;fill:currentColor;flex:none}
+#listenBtn .i-pause,#listenBtn.playing .i-play{display:none}
+#listenBtn.playing .i-pause{display:block}
+.r-outline #listenBtn.playing{background:#8f5d12;color:#fff}
+#listenBtn[hidden]{display:none}
+/* top bar: listen pill, the book title centred, rule pill. The two side cells share the width equally so the title sits in the true middle. */
+.app>.top{display:grid;grid-template-columns:1fr auto 1fr;padding-inline:18px}
+.app>.top .running{white-space:nowrap;text-align:center}
+.app>.top #listenBtn{justify-self:start;min-width:5.6em;justify-content:center}
+.app>.top #ruleBtn{justify-self:end}
+@media(max-width:359px){#listenT{display:none}.app>.top #listenBtn{padding-inline:11px;min-width:0}#listenBtn svg{width:14px;height:22px}}
 </style>
 </head>
 <body>
@@ -323,8 +339,8 @@ main{padding:10px 30px 28px}
 </div>
 <div class="app t-bar r-outline h-pulse d-line">
   <div class="top">
+    <button class="quiet" id="listenBtn" aria-pressed="false"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6L10.5 6z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.5h3v9H2zM7 1.5h3v9H7z"/></svg><span id="listenT">استمع</span></button>
     <span class="running">السِّنْدِبَادُ الْبَحْرِيُّ</span>
-    <span class="grow"></span>
     <button class="quiet" id="ruleBtn">القاعدة</button>
   </div>
   <main id="main">
@@ -681,6 +697,48 @@ const PAGES=[[
 ]];
 let cur=0;
 
+/* READ ALOUD. One recording per story page (audio/pN.mp3), made once by scripts/sinbad-audio.mjs, which also gives the
+   second each word starts at: TIMES[page]={s:[starts]}. A "word" is a run of non-space characters with an Arabic
+   letter, counted in reading order; markWords() wraps each one in span.rw so the word being read can be lit. */
+const AUDIO='audio/';
+const TIMES=[{"s":[0,0.36,0.72,1,1.56,2.16,3.48,3.88,4.64,5.24,5.48,6.04,6.84,7.64,8.48,9.36,10.68,11.64,12.2,12.52,13.04,13.44,14.2,14.56,15.6,16.06,16.29,16.67,17,17.26,18.04,18.24,19,19.64,21,21.64,21.88,22.8,23.68,24.44,24.68,25.68,26.32,26.6,27.32,28.04,28.37]},{"s":[0,0.27,0.86,1.16,2.04,2.36,3.2,3.96,4.52,4.92,5.48,6.04,6.45,7.88,8.52,9.36,9.92,10.44,10.72,11.23,12.36,13.2,13.76,13.96,15.24,15.72,16.88,18.12,19.72,20.91,21.52,21.84,22.36,23.4,24.46,24.68,25.15,25.99,27.24,27.72,28.76,29.39,30.24,30.56,31.04,31.63,32.84,33.84,34.2,35.24,35.96,36.16,36.76,37.23,38.68,39.07,40.2,41.25]},{"s":[0,0.68,1.07,1.72,2.43,2.76,3.4,4.6,4.84,5.12,5.71,6.88,7.48,7.96,9.56,10.2,10.42,11.48,12.04,12.44,12.68,13.08,13.56,13.74,15,15.64,16.36,17,17.72,18.92,20.28,20.52,21.22,21.4,22.72,22.92,23.56,24.56,25.24,25.68,25.92,26.51,27.44,28.12,28.76,29.08,29.84,30.84,31.7,31.84,32.27,32.78]},{"s":[0,0.52,0.88,1.26,1.72,2.36,3.24,3.56,3.88,4.27,5.08,5.65,6.2,7.04,7.8,8.2,8.56,9.08,9.35,10.12,10.66,11.08,11.47,12.06,12.36,13.32,13.96,14.36,15.5,16.2,16.84,17.6,18.04,18.28,19.12,19.4,20.28,20.92,21.56,22,22.92,23.64,24.2,25,25.36,25.8,26.52,27.2]},{"s":[0,0.76,1.24,2.24,2.52,2.91,4.6,4.78,5.18,5.48,6.16,6.96,7.88,8.2,8.59,9.48,10.6,11.58,12.2,12.52,12.84,13.88,14.46,15.4,16.36,16.6,16.96,17.72,18.76,20.08,21.04,22.2,22.76,23.08,23.39,24.6,25.16,25.84,26.1,26.88,27.76,28.04,28.44,29.16,29.68]},{"s":[0,0.52,1,1.59,1.96,2.37,3.09,3.33,4.11,5.04,6.52,7.16,7.39,8.04,9,9.88,10.2,10.74,12.04,12.44,13.84,14.44,14.62,15.16,15.57,16.88,17.8,18.28,18.84,19.76,20.52,20.99,21.64,22.24,22.43,23,23.62,24.52,25.48,25.64,26.34,26.6,26.84,27.32,28.08,29.28,30.27]}];
+let RW=[], au=null, auPage=-1, raf=0, lit=-1;
+function markWords(el){RW=[];let open=false,has=false;
+  const walk=n=>{
+    if(n.nodeType===3){const fr=document.createDocumentFragment();
+      n.data.split(/(\s+)/).forEach(part=>{if(!part)return;
+        if(/^\s+$/.test(part)){open=false;fr.append(part);return}
+        if(!open){open=true;has=false}
+        if(!/[\u0621-\u064A]/.test(part)){fr.append(part);return}
+        if(!has){has=true;RW.push([])}
+        const s=document.createElement('span');s.className='rw';s.textContent=part;RW[RW.length-1].push(s);fr.append(s)});
+      n.replaceWith(fr);return}
+    if(n.classList&&n.classList.contains('pbr')){open=false;return}
+    [...n.childNodes].forEach(walk)};
+  [...el.childNodes].forEach(walk)}
+function light(i){if(i===lit)return;
+  if(RW[lit])RW[lit].forEach(s=>s.classList.remove('on'));lit=i;
+  if(!RW[i])return;RW[i].forEach(s=>s.classList.add('on'));
+  /* keep the word being read on screen */
+  const r=RW[i][0].getBoundingClientRect(),m=$('main').getBoundingClientRect();
+  if(r.bottom>m.bottom-40||r.top<m.top+10)RW[i][0].scrollIntoView({block:'center',behavior:'smooth'})}
+function tick(){const T=TIMES[auPage];if(!au||!T)return;
+  const t=au.currentTime;let i=lit<0?0:lit;if(T.s[i]>t)i=0;
+  while(i+1<T.s.length&&T.s[i+1]<=t)i++;
+  light(t<T.s[0]?-1:i);
+  if(!au.paused)raf=requestAnimationFrame(tick)}
+function setListen(on){const b=$('listenBtn');b.classList.toggle('playing',on);b.setAttribute('aria-pressed',on);$('listenT').textContent=on?'إيقاف':'استمع'}
+function pauseAudio(){if(au&&!au.paused)au.pause()}
+function stopAudio(){cancelAnimationFrame(raf);if(au){au.pause();au=null}auPage=-1;light(-1);setListen(false)}
+function listen(){
+  if(au&&auPage===cur){au.paused?au.play().catch(()=>{}):au.pause();return}
+  stopAudio();auPage=cur;const a=au=new Audio(AUDIO+'p'+(cur+1)+'.mp3');
+  a.onplay=()=>{if(a!==au)return;setListen(true);cancelAnimationFrame(raf);tick()};
+  a.onpause=()=>{if(a===au)setListen(false)};
+  a.onended=()=>{if(a===au)stopAudio()};
+  a.onerror=()=>{if(a===au)stopAudio()};
+  a.play().catch(()=>{})}
+
 const $=id=>document.getElementById(id);
 
 function renderStory(){
@@ -702,6 +760,7 @@ function renderStory(){
     el.append(b);
   });
   const f=el.querySelector('.w');if(f&&!cur)f.classList.add('first');
+  markWords(el);$('listenBtn').hidden=!TIMES[cur];
   const h=HEAD[cur], L=LES[les()];
   document.querySelector('.screen .chapter').style.display=h?'':'none';
   if(h)$('chT').innerHTML='<span class="num">('+h[0]+')</span> '+h[1];
@@ -712,7 +771,7 @@ function renderStory(){
 }
 const les=()=>LES.findIndex(l=>cur<l.from+l.n), atEnd=()=>{const l=LES[les()];return cur===l.from+l.n-1};
 const AR=['١','٢','٣','٤','٥','٦'];
-function go(n){closePop();cur=Math.max(0,Math.min(PAGES.length-1,n));renderStory();$('main').scrollTop=0}
+function go(n){stopAudio();closePop();cur=Math.max(0,Math.min(PAGES.length-1,n));renderStory();$('main').scrollTop=0}
 const ENK={ism:'noun',fil:'verb',harf:'particle',madi:'past verb',mud:'present verb',amr:'command verb'};
 /* grammar card: no explanation of our own. Kind pill, the word, and the book's definition of that kind word for word (same text as the rule page), then the link to the rule. */
 const KV={ism:'اسْم',fil:'فِعْل',harf:'حَرْف',madi:'فِعْل مَاضٍ',mud:'فِعْل مُضَارِع',amr:'فِعْل أَمْر'}, KR={ism:'الِاسْمِ',fil:'الْفِعْلِ',harf:'الْحَرْفِ'};
@@ -725,7 +784,7 @@ const DEF={
  amr:['فِعْلٌ يُطْلَبُ بِهِ حُصُولُ شَيْءٍ.','A command verb asks for something to happen.']
 };
 const PAUSE={'الْفَقْرَ':'الْفَقْر','الْكَسَلَ':'الْكَسَل','الْحِكْمَةَ':'الْحِكْمَة','الْمَالِ':'الْمَال','أَتَدَبَّرَ':'أَتَدَبَّر','نَطْبُخَ':'نَطْبُخ','يَحُلَّ':'يَحُلّ','غَاصَتِ':'غَاصَتْ'};
-function pop(w,t,n,o={}){document.querySelector('.app').classList.add('tapped');document.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));
+function pop(w,t,n,o={}){pauseAudio();document.querySelector('.app').classList.add('tapped');document.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));
   $('pw').textContent=w;const c=COL[o.k]||'';$('pw').className='word '+c;$('pt').innerHTML=t;$('pn').textContent=n;
   $('pc').innerHTML=o.c?'<span class="kicker">كَيْفَ عَرَفْنَا؟</span> '+o.c:'';
   $('pe').textContent=o.k?ENK[o.k]+' · '+o.e:'';
@@ -738,11 +797,11 @@ function closePop(){document.querySelectorAll('.sel').forEach(e=>e.classList.rem
 $('px').onclick=closePop;
 
 /* the rule page shows the current lesson's rule; opened from a lesson's last page it also offers the next lesson */
-function openRule(){closePop();const l=les();
+function openRule(){pauseAudio();closePop();const l=les();
   document.querySelectorAll('.rule').forEach(r=>r.classList.toggle('on',+r.dataset.l===l));
   $('rNav').hidden=!atEnd();
   $('full').classList.add('on');$('rbody').scrollTop=0}
-$('ruleBtn').onclick=openRule;
+$('ruleBtn').onclick=openRule;$('listenBtn').onclick=listen;
 $('rNext').onclick=()=>{if(les()<LES.length-1){$('full').classList.remove('on');go(LES[les()+1].from)}else{$('outro').classList.add('on');$('outro').scrollTop=0}};
 /* outro: one feedback box, optional email and name. PREVIEW ONLY: nothing is sent or saved yet. */
 {const oM=$('oMsg'),oE=$('oMail'),oN=$('oName'),okMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -775,8 +834,8 @@ try{if(localStorage.getItem('nahw-en')==='0')setEn(false)}catch(e){}
 $('welcome').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('wnext'))$('wv').classList.add('p2');else if(b.classList.contains('wgo'))$('welcome').classList.remove('on')});
 $('wShow').addEventListener('click',()=>$('wv').classList.remove('p2'));
-$('wShow').onclick=()=>{closePop();$('full').classList.remove('on');$('welcome').classList.add('on')};
-$('rShow').onclick=()=>{closePop();$('welcome').classList.remove('on');$('full').classList.add('on')};
+$('wShow').onclick=()=>{pauseAudio();closePop();$('full').classList.remove('on');$('welcome').classList.add('on')};
+$('rShow').onclick=()=>{pauseAudio();closePop();$('welcome').classList.remove('on');$('full').classList.add('on')};
 /* Rafik 2026-12-09: the preview always opens on the welcome screen; do not skip it */
 </script>
 </body>

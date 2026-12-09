@@ -4,12 +4,13 @@ import { join } from "node:path";
 /**
  * The landing page is the Sinbad story app: one self-contained HTML file kept
  * in `sinbad/index.html`, byte-for-byte the design preview. Nothing in that
- * file knows about this site. The three things the live site adds are done
+ * file knows about this site. The few things the live site adds are done
  * here, so updating the story is a file copy:
  *
  *   1. site title, description and icons,
  *   2. the logo's path under /sinbad/,
- *   3. /sinbad/live.js, which saves the outro form and records progress.
+ *   3. /sinbad/live.js, which saves the outro form and records progress,
+ *   4. the read-aloud recordings' folder under /sinbad/audio/.
  *
  * Read once at build time. The old lesson-by-lesson app lives at /old.
  */
@@ -37,9 +38,14 @@ function page(): string {
     .replace(/<title>[^<]*<\/title>/, head)
     .replace(/<meta name="claude:[^>]*>\n?/g, "")
     .replace('src="nahw-mark.png"', 'src="/sinbad/nahw-mark.png"')
+    .replace("const AUDIO='audio/'", "const AUDIO='/sinbad/audio/'")
     .replace("</body>", '<script src="/sinbad/live.js" defer></script>\n</body>');
 
-  if (!out.includes("/sinbad/live.js") || !out.includes("/sinbad/nahw-mark.png")) {
+  if (
+    !out.includes("/sinbad/live.js") ||
+    !out.includes("/sinbad/nahw-mark.png") ||
+    !out.includes("const AUDIO='/sinbad/audio/'")
+  ) {
     throw new Error("sinbad/index.html no longer has the markers app/route.ts patches");
   }
   return out;
