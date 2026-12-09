@@ -48,11 +48,10 @@ a transcription before `coverage.mjs` will see it.
 what passes. Every one of those is printed by a command, and a second copy in
 prose is the copy that goes stale. Cut, don't restore, if it creeps back.
 
-Two things no command tracks:
+One thing no command tracks:
 
 - The home screen is a single long list of lessons, on purpose. Revisit once all
   of الكتاب الأول is done and the real lesson count is known.
-- The live database of subscribers, ratings, and events: see [Backups](#backups).
 
 Content already cut from a lesson, and what it would take to restore it, lives in
 [`data/omitted_content.yaml`](./data/omitted_content.yaml) — not here.
@@ -398,22 +397,13 @@ Sudo is required because the bind-mount directory is owned by the Docker daemon'
 
 ### Backups
 
-> **Update, 2026-12-09.** `~/dev/baradapi-backup-runbook.md` on the Mac mini says
-> `/data/coolify` was added to the Pi's nightly restic path list on 2026-08-21 and
-> restore-verified, which covers this database and its WAL. That runbook is the
-> source of truth for backups; the text below predates it. Check the path list in
-> `/usr/local/sbin/restic-backup.sh` on the Pi before relying on either statement.
-> Manual copies also exist from 2026-12-09: `~/dev/_archive/nahw-db/` on the Mac
-> mini and `nahw-backup-*.db` beside the live file on the Pi.
+**Backed up nightly.** The Pi's restic job (`/usr/local/sbin/restic-backup.sh`, to the NAS; see `~/dev/baradapi-backup-runbook.md` on the Mac mini) has `/data/coolify` in its path list, which covers this database. Checked on the Pi on 2026-12-09: that night's run succeeded and its snapshot holds `nahw.db`, `nahw.db-wal` (4.1 MB) and `nahw.db-shm`. An earlier version of this section said the database had no backup; that was out of date.
 
-**Still not covered, and this is the real gap.** The Pi runs a nightly restic backup to the NAS (see `~/dev/baradapi-backup-runbook.md`), but its paths are `/home/rafikee/dev`, `/var/lib/docker/volumes`, `/etc/cloudflared`, the crontabs, and the Coolify DB dump. This app's data is a **host bind mount at `/data/coolify/nahw-data`**, which is in none of them. Losing the SD card loses every subscriber, rating, and event.
+The job copies the three files as they are rather than taking a `sqlite3 .backup`, so a write landing mid-copy could in principle leave them slightly out of step. Fine at this traffic; switch to a `.backup` dump if the app gets busy.
 
-Two ways to fix it, either is fine:
+Manual copies from the day the story app went live: `~/dev/_archive/nahw-db/` on the Mac mini and `nahw-backup-20261209-*.db` beside the live file on the Pi.
 
-- Add `/data/coolify` to the path list in `/usr/local/sbin/restic-backup.sh` on the Pi. One line, and it inherits the existing encryption, retention, and offsite NAS target.
-- Or dump first: `sqlite3 /data/coolify/nahw-data/nahw.db ".backup /var/backups/nahw.db"` in the same script, next to the Coolify dump.
-
-**Do not back this up with a plain `cp` of `nahw.db` alone.** WAL journaling is on and the WAL file is routinely much larger than the `.db` (4.1 MB vs 106 KB as of 2026-08-21), so a naive copy captures a stale database. Take `nahw.db-wal` and `nahw.db-shm` with it, or use `.backup`.
+**Never make a manual copy with a plain `cp` of `nahw.db` alone.** WAL journaling is on and the WAL file is routinely much larger than the `.db` (4.1 MB vs 106 KB as of 2026-08-21), so a naive copy captures a stale database. Take `nahw.db-wal` and `nahw.db-shm` with it, or use `.backup`.
 
 ---
 

@@ -69,10 +69,10 @@ ssh baradapi "sudo sqlite3 /data/coolify/nahw-data/nahw.db 'SELECT COUNT(*) FROM
 
 Sudo is required — the bind-mount directory is root-owned.
 
-**Backup: defer to `~/dev/baradapi-backup-runbook.md`.** It says `/data/coolify` joined the
-Pi's nightly restic path list on 2026-08-21 and was restore-verified, which covers this
-database. This file used to say the database was not backed up; that line was stale. If
-in doubt, read the path list in `/usr/local/sbin/restic-backup.sh` on the Pi. The WAL is usually
+**This database is backed up nightly.** `/data/coolify` is in the Pi's restic path list
+(`/usr/local/sbin/restic-backup.sh`, runbook `~/dev/baradapi-backup-runbook.md`). Checked on
+the Pi 2026-12-09: the run succeeded and the snapshot holds `nahw.db`, its WAL and its shm.
+For a manual copy, note the WAL is usually
 far larger than the `.db` file, so any copy-based backup must take `nahw.db-wal` and
 `nahw.db-shm` too, or use `sqlite3 .backup`.
 
