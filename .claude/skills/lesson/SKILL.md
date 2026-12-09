@@ -5,6 +5,11 @@ description: Author the next lesson(s) for the nahw Arabic grammar app — pick 
 
 # lesson — the next slice of the book becomes a lesson
 
+> **On hold since the September 2026 change of direction.** This skill authors
+> lessons for the rule-by-rule app, which now lives at `/old`. The product is
+> the story app ([`sinbad/README.md`](../../../sinbad/README.md)). Run this only
+> if Rafik asks for an old-style lesson by name.
+
 One pass produces a finished, reviewed, QA'd lesson and leaves the repo in a
 publishable state. Work in batches of **two or three**.
 

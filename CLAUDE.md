@@ -4,6 +4,14 @@
 [`README.md`](./README.md) first. It says what exists, what comes next, and which
 decisions have already been settled.
 
+**The story app is the product now.** `/` serves the Sinbad story app; the
+lesson-by-lesson app is at `/old` and new lessons for it are on hold, so the
+`/lesson` skill is not the next step. Before touching the story, its lessons or
+its copy, read [`sinbad/README.md`](./sinbad/README.md). Rafik's direction and
+backlog live in the note "Nahw" at notes.barada.dev, and in-flight design
+decisions in the nahw project's memory on claude.ai. Shared infrastructure docs
+are in `~/dev/CLAUDE.md`.
+
 # nahw — deployment
 
 Nahw is public at **https://nahw.barada.dev**, running on the baradapi Pi (`ssh baradapi`)
@@ -61,9 +69,10 @@ ssh baradapi "sudo sqlite3 /data/coolify/nahw-data/nahw.db 'SELECT COUNT(*) FROM
 
 Sudo is required — the bind-mount directory is root-owned.
 
-**This database is not backed up.** The Pi's nightly restic job covers
-`/var/lib/docker/volumes`, and this is a host bind mount outside that path. Anything that
-loses the SD card loses every subscriber, rating, and event. Also note the WAL is usually
+**Backup: defer to `~/dev/baradapi-backup-runbook.md`.** It says `/data/coolify` joined the
+Pi's nightly restic path list on 2026-08-21 and was restore-verified, which covers this
+database. This file used to say the database was not backed up; that line was stale. If
+in doubt, read the path list in `/usr/local/sbin/restic-backup.sh` on the Pi. The WAL is usually
 far larger than the `.db` file, so any copy-based backup must take `nahw.db-wal` and
 `nahw.db-shm` too, or use `sqlite3 .backup`.
 

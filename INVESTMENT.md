@@ -61,3 +61,7 @@ The defensible asset is the **AI-assisted authoring pipeline**: OCR'd source tex
 ## Risks
 
 Content-author bandwidth (mitigated by the AI pipeline), monetization timing (free tier must convert without alienating the community), and distribution dependence on a small set of creator/teacher channels.
+
+---
+
+*Note added 2026-12-09: this one-pager describes the rule-by-rule course. In September 2026 the project moved to teaching grammar inside a story, for kids aged 10 to 15. See [`sinbad/README.md`](./sinbad/README.md). The text above is unchanged.*

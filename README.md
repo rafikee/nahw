@@ -1,8 +1,8 @@
 # Nahw — نَحْو
 
-Mobile-first, RTL, Arabic-only interactive app for learning classical Arabic grammar (نَحْو). Beta-stage; built for heritage Arabic speakers and serious students of Qur'anic / classical Arabic.
+A mobile-first, Arabic-first way to learn Arabic grammar (نَحْو) by reading a story, for kids aged 10 to 15, especially those growing up abroad. Live at https://nahw.barada.dev.
 
-For the product thesis, audience, and roadmap, see [`INVESTMENT.md`](./INVESTMENT.md).
+The project changed direction in September 2026, from a rule-by-rule course to a story with the grammar woven in. What the story app is, why, and how its lessons are built: [`sinbad/README.md`](./sinbad/README.md). [`INVESTMENT.md`](./INVESTMENT.md) is the earlier thesis, written for the rule-by-rule course.
 
 ---
 
@@ -18,6 +18,9 @@ For the product thesis, audience, and roadmap, see [`INVESTMENT.md`](./INVESTMEN
   the outro form (`sinbad_feedback`) and records how far a reader gets
   (`sinbad_events`). The file itself is designed in a Claude artifact and copied
   in unchanged, so do not hand-edit site wiring into it.
+  [`sinbad/README.md`](./sinbad/README.md) covers the lesson framework, the
+  colour and voweling rules, how the file is organised, how a change reaches
+  the site, and what the site records.
 - **`/old` is the lesson-by-lesson app** described in the rest of this file. It
   is unlinked, still works, and still writes to its own tables. New lessons for
   it are on hold.
@@ -49,7 +52,7 @@ Two things no command tracks:
 
 - The home screen is a single long list of lessons, on purpose. Revisit once all
   of الكتاب الأول is done and the real lesson count is known.
-- The live database of subscribers, ratings, and events has no backup.
+- The live database of subscribers, ratings, and events: see [Backups](#backups).
 
 Content already cut from a lesson, and what it would take to restore it, lives in
 [`data/omitted_content.yaml`](./data/omitted_content.yaml) — not here.
@@ -230,6 +233,11 @@ CREATE TABLE events (
 );
 ```
 
+The Sinbad story app adds two tables of its own, `sinbad_feedback` and
+`sinbad_events`, and two endpoints under `/api/sinbad/`. They are described in
+[`sinbad/README.md`](./sinbad/README.md#what-the-site-records); the schema is in
+[`lib/db.ts`](./lib/db.ts). The tables and routes below belong to the lesson app.
+
 ### Rating semantics
 
 | kind | rating=1 | rating=2 | rating=3 |
@@ -390,6 +398,14 @@ Sudo is required because the bind-mount directory is owned by the Docker daemon'
 
 ### Backups
 
+> **Update, 2026-12-09.** `~/dev/baradapi-backup-runbook.md` on the Mac mini says
+> `/data/coolify` was added to the Pi's nightly restic path list on 2026-08-21 and
+> restore-verified, which covers this database and its WAL. That runbook is the
+> source of truth for backups; the text below predates it. Check the path list in
+> `/usr/local/sbin/restic-backup.sh` on the Pi before relying on either statement.
+> Manual copies also exist from 2026-12-09: `~/dev/_archive/nahw-db/` on the Mac
+> mini and `nahw-backup-*.db` beside the live file on the Pi.
+
 **Still not covered, and this is the real gap.** The Pi runs a nightly restic backup to the NAS (see `~/dev/baradapi-backup-runbook.md`), but its paths are `/home/rafikee/dev`, `/var/lib/docker/volumes`, `/etc/cloudflared`, the crontabs, and the Coolify DB dump. This app's data is a **host bind mount at `/data/coolify/nahw-data`**, which is in none of them. Losing the SD card loses every subscriber, rating, and event.
 
 Two ways to fix it, either is fine:
@@ -421,7 +437,8 @@ Two ways to fix it, either is fine:
 
 ## Other docs in this repo
 
-- [`INVESTMENT.md`](./INVESTMENT.md) — investor one-pager (vision, audience, market, roadmap)
+- [`sinbad/README.md`](./sinbad/README.md) — the story app: why, lesson framework, colour and voweling rules, updating the site, what it records
+- [`INVESTMENT.md`](./INVESTMENT.md) — investor one-pager (vision, audience, market, roadmap), written before the story direction
 - [`onboarding.md`](./onboarding.md) — onboarding redesign brief that drove the 3-screen flow
 - [`email-capture-plan.md`](./email-capture-plan.md) — design plan for the email subscription system
 - [`feedback-plan.md`](./feedback-plan.md) — design plan for the native product-feedback system
