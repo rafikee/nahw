@@ -24,6 +24,15 @@ console.log('top kinds (7d):', all("SELECT kind, COUNT(*) AS n FROM events WHERE
 console.log('\n=== feedback ===');
 console.log(one('SELECT COUNT(*) AS total, AVG(rating) AS avg_rating, MAX(created_at) AS latest FROM feedback'));
 console.log('by kind:', all('SELECT kind, COUNT(*) AS n, ROUND(AVG(rating), 2) AS avg_rating FROM feedback GROUP BY kind ORDER BY n DESC'));
+
+// The Sinbad story app (landing page). Tables appear on the first request after the deploy that added them.
+const hasSinbad = one("SELECT COUNT(*) AS n FROM sqlite_master WHERE name = 'sinbad_events'").n > 0;
+if (hasSinbad) {
+  console.log('\n=== sinbad: how far readers get (distinct sessions) ===');
+  console.log(all("SELECT kind, COALESCE(context_id, '') AS step, COUNT(DISTINCT session_id) AS sessions FROM sinbad_events GROUP BY kind, context_id ORDER BY CASE kind WHEN 'open' THEN 0 WHEN 'start' THEN 1 WHEN 'page' THEN 2 WHEN 'rule' THEN 2 ELSE 3 END, CAST(context_id AS INTEGER), kind"));
+  console.log('\n=== sinbad: outro form ===');
+  console.log(one('SELECT COUNT(*) AS total, COUNT(comment) AS with_comment, COUNT(email) AS with_email, MAX(created_at) AS latest FROM sinbad_feedback'));
+}
 JS
 
 ssh "$HOST" "CONTAINER=\$(docker ps --filter ancestor=$IMAGE --format '{{.Names}}' | head -1); test -n \"\$CONTAINER\" || { echo 'no nahw container running' >&2; exit 1; }; docker exec -i \"\$CONTAINER\" node" <<<"$NODE_SCRIPT"

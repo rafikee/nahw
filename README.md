@@ -8,6 +8,24 @@ For the product thesis, audience, and roadmap, see [`INVESTMENT.md`](./INVESTMEN
 
 ## Picking this up
 
+**Two apps live in this repo since December 2026.**
+
+- **`/` is the Sinbad story app**, the direction the project is taking: read a
+  real story (Kamel Kilani's السندباد البحري), tap the coloured words, open the
+  rule. It is one self-contained file, [`sinbad/index.html`](./sinbad/index.html),
+  served by [`app/route.ts`](./app/route.ts), which adds the site title, the logo
+  path and [`public/sinbad/live.js`](./public/sinbad/live.js). That script saves
+  the outro form (`sinbad_feedback`) and records how far a reader gets
+  (`sinbad_events`). The file itself is designed in a Claude artifact and copied
+  in unchanged, so do not hand-edit site wiring into it.
+- **`/old` is the lesson-by-lesson app** described in the rest of this file. It
+  is unlinked, still works, and still writes to its own tables. New lessons for
+  it are on hold.
+
+`scripts/prod-stats.sh` prints the numbers for both.
+
+Everything below is about the lesson app at `/old`.
+
 ```bash
 node scripts/coverage.mjs    # which book sections are lessons, and what comes next
 ```
