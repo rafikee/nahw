@@ -316,8 +316,10 @@ main{padding:10px 30px 28px}
 .strip button.on{background:#f3ead6;border-color:#f3ead6;color:var(--sea);font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* read aloud: the word being read gets a soft brass wash; the listen pill sits beside «القاعدة» */
-.story .rw{border-radius:4px;transition:background-color .1s,box-shadow .1s}
-.story .rw.on{background:#f5e3b8;box-shadow:0 0 0 3px #f5e3b8}
+/* the wash is one box placed behind the word, not a background on the word itself: a background inside a coloured or dotted word (a button) gets cut off at the button's edge in Safari */
+.story{position:relative;isolation:isolate}
+#rwbox{position:absolute;z-index:-1;background:#f5e3b8;border-radius:7px;pointer-events:none;opacity:0;transition:opacity .12s}
+#rwbox.on{opacity:1}
 .top{gap:8px}
 #listenBtn{display:inline-flex;align-items:center;gap:6px;padding-inline:13px}
 #listenBtn svg{width:13px;height:13px;fill:currentColor;flex:none}
@@ -697,11 +699,11 @@ const PAGES=[[
 ]];
 let cur=0;
 
-/* READ ALOUD. One recording per story page (audio/pN.mp3), made once by scripts/sinbad-audio.mjs, which also gives the
+/* READ ALOUD. One recording per story page (audio/pN.mp3), cut from one take per lesson by scripts/sinbad-audio.mjs, which also gives the
    second each word starts at: TIMES[page]={s:[starts]}. A "word" is a run of non-space characters with an Arabic
    letter, counted in reading order; markWords() wraps each one in span.rw so the word being read can be lit. */
-const AUDIO='audio/';
-const TIMES=[{"s":[0,0.36,0.72,1,1.56,2.16,3.48,3.88,4.64,5.24,5.48,6.04,6.84,7.64,8.48,9.36,10.68,11.64,12.2,12.52,13.04,13.44,14.2,14.56,15.6,16.06,16.29,16.67,17,17.26,18.04,18.24,19,19.64,21,21.64,21.88,22.8,23.68,24.44,24.68,25.68,26.32,26.6,27.32,28.04,28.37]},{"s":[0,0.27,0.86,1.16,2.04,2.36,3.2,3.96,4.52,4.92,5.48,6.04,6.45,7.88,8.52,9.36,9.92,10.44,10.72,11.23,12.36,13.2,13.76,13.96,15.24,15.72,16.88,18.12,19.72,20.91,21.52,21.84,22.36,23.4,24.46,24.68,25.15,25.99,27.24,27.72,28.76,29.39,30.24,30.56,31.04,31.63,32.84,33.84,34.2,35.24,35.96,36.16,36.76,37.23,38.68,39.07,40.2,41.25]},{"s":[0,0.68,1.07,1.72,2.43,2.76,3.4,4.6,4.84,5.12,5.71,6.88,7.48,7.96,9.56,10.2,10.42,11.48,12.04,12.44,12.68,13.08,13.56,13.74,15,15.64,16.36,17,17.72,18.92,20.28,20.52,21.22,21.4,22.72,22.92,23.56,24.56,25.24,25.68,25.92,26.51,27.44,28.12,28.76,29.08,29.84,30.84,31.7,31.84,32.27,32.78]},{"s":[0,0.52,0.88,1.26,1.72,2.36,3.24,3.56,3.88,4.27,5.08,5.65,6.2,7.04,7.8,8.2,8.56,9.08,9.35,10.12,10.66,11.08,11.47,12.06,12.36,13.32,13.96,14.36,15.5,16.2,16.84,17.6,18.04,18.28,19.12,19.4,20.28,20.92,21.56,22,22.92,23.64,24.2,25,25.36,25.8,26.52,27.2]},{"s":[0,0.76,1.24,2.24,2.52,2.91,4.6,4.78,5.18,5.48,6.16,6.96,7.88,8.2,8.59,9.48,10.6,11.58,12.2,12.52,12.84,13.88,14.46,15.4,16.36,16.6,16.96,17.72,18.76,20.08,21.04,22.2,22.76,23.08,23.39,24.6,25.16,25.84,26.1,26.88,27.76,28.04,28.44,29.16,29.68]},{"s":[0,0.52,1,1.59,1.96,2.37,3.09,3.33,4.11,5.04,6.52,7.16,7.39,8.04,9,9.88,10.2,10.74,12.04,12.44,13.84,14.44,14.62,15.16,15.57,16.88,17.8,18.28,18.84,19.76,20.52,20.99,21.64,22.24,22.43,23,23.62,24.52,25.48,25.64,26.34,26.6,26.84,27.32,28.08,29.28,30.27]}];
+const AUDIO='audio/', AQ='';
+const TIMES=[{"s":[0,0.28,0.56,0.84,1.24,1.72,2.68,3.32,3.96,4.68,4.92,5.56,6.36,7.16,7.84,8.48,9.52,10.4,11,11.24,11.68,12.12,13.28,13.88,14.83,15.1,15.33,15.71,16.04,16.28,16.94,17.12,17.92,18.68,20.08,20.76,21,21.8,22.64,23.4,23.67,24.8,25.16,25.4,26.04,26.76,27.01]},{"s":[0.28,1.05,1.56,1.74,2.3,2.52,3.32,4.04,4.44,4.7,5.08,5.52,5.89,7.04,8.04,8.86,9.2,9.72,10.04,10.42,11.6,12.08,12.6,12.8,13.88,14.82,15.81,17.08,18.56,19.57,20.12,20.36,20.76,21.48,22.28,22.46,22.82,23.46,24.68,25.16,26.28,26.93,27.88,28.16,28.52,28.85,29.8,30.76,31.08,32.04,32.68,32.88,33.56,33.86,34.96,35.7,36.56,37.54]},{"s":[0.2,0.87,1.18,1.67,2.3,2.57,3.17,4.07,4.63,4.87,5.34,6.47,7.19,7.67,8.99,9.99,10.15,11.15,11.75,12.15,12.31,12.71,13.11,13.29,14.27,15.19,15.83,16.47,17.03,17.83,19.43,19.67,20.31,20.55,21.47,21.85,22.39,23.19,23.85,24.39,24.63,25.18,26.15,26.87,27.45,27.75,28.43,29.27,30.13,30.27,30.78,31.28]},{"s":[0,0.52,0.96,1.34,1.8,2.32,3.32,3.62,3.9,4.27,5.08,5.59,6.04,6.52,7.02,7.4,7.76,8.32,8.63,9.72,9.96,10.36,10.75,11.24,11.56,12.76,13.4,13.76,14.8,15.72,16.28,17.04,17.4,17.64,18.48,18.84,19.96,20.36,21.24,21.64,22.68,23.56,24.04,24.68,24.88,25.32,25.92,26.52]},{"s":[0.35,1.03,1.43,1.99,2.23,2.54,3.67,3.85,4.25,4.55,5.27,6.03,6.99,7.27,7.58,8.39,9.35,10.21,10.87,11.19,11.51,12.79,13.43,14.79,15.35,15.59,15.98,16.71,17.63,18.47,19.15,20.15,20.79,21.11,21.42,22.63,23.27,23.83,24.05,24.87,25.59,25.89,26.23,27.07,27.55]},{"s":[0.2,1.04,1.44,1.98,2.72,3.37,3.86,4.15,4.71,5.44,6.8,7.44,7.67,8.28,9.32,10.08,10.32,10.72,11.68,12.48,13.56,14,14.18,14.72,15.11,16.24,17.12,17.54,18.08,18.96,19.76,20.23,21,21.64,21.83,22.6,23.32,24.56,25.12,25.34,25.92,26.16,26.48,26.92,27.56,28.56,29.45]}];
 let RW=[], au=null, auPage=-1, raf=0, lit=-1;
 function markWords(el){RW=[];let open=false,has=false;
   const walk=n=>{
@@ -715,13 +717,18 @@ function markWords(el){RW=[];let open=false,has=false;
       n.replaceWith(fr);return}
     if(n.classList&&n.classList.contains('pbr')){open=false;return}
     [...n.childNodes].forEach(walk)};
-  [...el.childNodes].forEach(walk)}
-function light(i){if(i===lit)return;
-  if(RW[lit])RW[lit].forEach(s=>s.classList.remove('on'));lit=i;
-  if(!RW[i])return;RW[i].forEach(s=>s.classList.add('on'));
+  [...el.childNodes].forEach(walk);
+  const b=document.createElement('span');b.id='rwbox';el.append(b)}
+function place(){const b=$('rwbox'),g=RW[lit];if(!b)return;if(!g){b.classList.remove('on');return}
+  const c=$('story').getBoundingClientRect(),r=g.map(x=>x.getBoundingClientRect());
+  const l=Math.min(...r.map(x=>x.left)),t=Math.min(...r.map(x=>x.top)),w=Math.max(...r.map(x=>x.right))-l,h=Math.max(...r.map(x=>x.bottom))-t;
+  b.style.cssText=`left:${l-c.left-4}px;top:${t-c.top-3}px;width:${w+8}px;height:${h+6}px`;b.classList.add('on')}
+function light(i){if(i===lit)return;lit=i;place();
+  if(!RW[i])return;
   /* keep the word being read on screen */
   const r=RW[i][0].getBoundingClientRect(),m=$('main').getBoundingClientRect();
   if(r.bottom>m.bottom-40||r.top<m.top+10)RW[i][0].scrollIntoView({block:'center',behavior:'smooth'})}
+addEventListener('resize',place);
 function tick(){const T=TIMES[auPage];if(!au||!T)return;
   const t=au.currentTime;let i=lit<0?0:lit;if(T.s[i]>t)i=0;
   while(i+1<T.s.length&&T.s[i+1]<=t)i++;
@@ -732,7 +739,7 @@ function pauseAudio(){if(au&&!au.paused)au.pause()}
 function stopAudio(){cancelAnimationFrame(raf);if(au){au.pause();au=null}auPage=-1;light(-1);setListen(false)}
 function listen(){
   if(au&&auPage===cur){au.paused?au.play().catch(()=>{}):au.pause();return}
-  stopAudio();auPage=cur;const a=au=new Audio(AUDIO+'p'+(cur+1)+'.mp3');
+  stopAudio();auPage=cur;const a=au=new Audio(AUDIO+'p'+(cur+1)+'.mp3'+AQ);
   a.onplay=()=>{if(a!==au)return;setListen(true);cancelAnimationFrame(raf);tick()};
   a.onpause=()=>{if(a===au)setListen(false)};
   a.onended=()=>{if(a===au)stopAudio()};
@@ -760,7 +767,7 @@ function renderStory(){
     el.append(b);
   });
   const f=el.querySelector('.w');if(f&&!cur)f.classList.add('first');
-  markWords(el);$('listenBtn').hidden=!TIMES[cur];
+  lit=-1;markWords(el);$('listenBtn').hidden=!TIMES[cur];
   const h=HEAD[cur], L=LES[les()];
   document.querySelector('.screen .chapter').style.display=h?'':'none';
   if(h)$('chT').innerHTML='<span class="num">('+h[0]+')</span> '+h[1];
