@@ -109,24 +109,33 @@ is "Celil" (`BrKeRgI6Ivb2zWjD6qte`, Rafik's pick, a Voice Library voice that
 needs a paid ElevenLabs plan), model `eleven_v3`.
 
 - [`scripts/sinbad-audio.mjs`](../scripts/sinbad-audio.mjs) reads the pages
-  out of `index.html`, asks ElevenLabs for audio with character timings, and
-  writes `public/sinbad/audio/pN.mp3` plus `timings.json` (word start and end
-  seconds). `--dry` prints the text without calling the API, `--pages 2,5`
-  redoes some pages, `--check` transcribes the result and lists words that
-  were not heard as written. The check ignores vowel marks, so a person still
-  has to listen.
+  out of `index.html` and records **each lesson in one take** with a fixed
+  seed, then cuts the take into pages in the silence between them. Pages
+  recorded one request at a time each sounded a little different. It writes
+  `public/sinbad/audio/pN.mp3` plus `timings.json` (word start and end
+  seconds within each page's file). `--dry` prints the text without calling
+  the API, `--lessons 2` redoes one lesson, `--seed N` tries another take,
+  `--check` transcribes the result and lists words that were not heard as
+  written. The check ignores vowel marks, so a person still has to listen.
 - It needs `ELEVENLABS_API_KEY` in the environment. The key is in
   `.env.local` on the Mac mini and nowhere in the repo or the app. Cloud
   sessions cannot reach ElevenLabs; run it on the Mac mini.
 - The text sent to the voice is the page's words without «», with Kilani's
-  dashes turned into commas and a full stop after a quoted sentence.
+  dashes turned into commas and a full stop after a quoted sentence. A word
+  the voice gets wrong is given a replacement in the script's `SAY` table
+  (one word in, one word out, so the word count never changes).
 - `index.html` holds the word start times inline (`TIMES`, pasted from
   `timings.json`) and plays `AUDIO + 'pN.mp3'`. `markWords()` wraps every
   word in `span.rw`; words are counted the same way in the script and the
   page (a run of non-space characters with an Arabic letter).
+- The word being read is marked by one box (`#rwbox`) placed behind it, not
+  by a background on the word. A background inside a coloured or dotted word
+  (a button) was cut off at the button's edge on iPhone.
 - **When a story page's text changes or a page is added, regenerate that
-  page's audio and paste the new `TIMES`**, or the highlight will drift. The
+  lesson's audio and paste the new `TIMES`**, or the highlight will drift. The
   preview artifact carries its own copies of the mp3 files under `audio/`.
+  On the site `app/route.ts` adds a version to each mp3's address, taken from
+  `timings.json`, so browsers fetch the new recording.
 
 ## The rule page, top to bottom
 
