@@ -34,7 +34,12 @@ book and teach grammar inside a story instead.
    it is with the book's definition. Hard words have a faint dotted underline;
    tapping one shows an Arabic meaning and an English one.
    «استمع» in the top bar reads the page aloud and lights up each word as it
-   is spoken. Tapping a word pauses the reading; turning the page stops it.
+   is spoken. Tapping a coloured or dotted word pauses the reading; turning
+   the page stops it. While a page is being read a restart icon sits beside
+   «استمع» and reads the page again from its first word. There is no starting
+   from a tapped word: Rafik tried it and turned it down.
+   The Home icon in the top bar (story and rule page) goes back to the
+   welcome screen and page 1 in one tap.
 3. After a lesson's last story page, the rule page («القاعدة»): the rule in one
    sentence, an example row from the story just read, then one tab per kind
    (definition, an illustration, three examples). It can also be opened at any
@@ -98,7 +103,14 @@ outro screens are not, but they keep the marks a word needs to be read right
 buttons stay.
 
 **Look.** Noto Naskh Arabic 22px, weight 500, line height 2.2, unjustified,
-warm off-white page, brass (`#8f5d12`) for the title and buttons. Proper names
+warm off-white page, brass (`#8f5d12`) for titles, labels and rules. Things
+you tap are navy (`#12324d`, the logo's colour), flat and squared ("style B",
+Rafik 2026-12-15, replacing thin brass outlined pills): the one main action
+on a screen is a filled navy block, small actions are navy words on a brass
+rule, icons are navy line icons. Forward buttons carry a drawn chevron; EN
+is a filled navy chip. Navy never appears on a story word. The older brass
+pill rules are still in the stylesheet above the "BUTTONS, style B" block,
+which overrides them. Proper names
 keep Kilani's «…» marks, drawn small and soft grey, with the name kept on one
 line.
 
@@ -128,6 +140,9 @@ needs a paid ElevenLabs plan), model `eleven_v3`.
   `timings.json`) and plays `AUDIO + 'pN.mp3'`. `markWords()` wraps every
   word in `span.rw`; words are counted the same way in the script and the
   page (a run of non-space characters with an Arabic letter).
+- The story top bar is Home, «استمع», the restart icon (kept in the layout
+  while hidden so the title does not move), the title centred, «القاعدة».
+  It was measured to fit from 320 to 430 wide; recheck if anything is added.
 - The word being read is marked by one box (`#rwbox`) placed behind it, not
   by a background on the word. A background inside a coloured or dotted word
   (a button) was cut off at the button's edge on iPhone.
@@ -141,7 +156,8 @@ needs a paid ElevenLabs plan), model `eleven_v3`.
 
 Rafik approved this shape on lesson 1 and it is the template for every lesson.
 
-1. Top bar: «القاعدة» in brass, the EN pill, a «القصة» pill back to the story.
+1. Top bar: Home icon, «القاعدة» in brass, the EN switch, «القصة» back to the
+   story.
 2. Title with a brass hairline, then the rule in one sentence with the key
    terms in their colours. No label above it.
 3. «مثال من القصة»: one quiet tinted row, words from one sentence just read,

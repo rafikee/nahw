@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>السندباد: المعاينة الأولى</title>
-<meta name="claude:search" content="A phone-sized, Arabic-only preview of one story page from Kamel Kilani's Sinbad the Sailor, used to teach grammar. The reader taps a few highlighted words to learn what kind of word each is, taps dotted words for meanings, and opens a rule page on noun, verb and particle from a small button. It opens on a welcome screen that shows what to tap. An EN button shows or hides English help. A listen button reads the page aloud and lights up each word as it is spoken. It is laid out as a quiet book page. Pale page, right to left. Also called the nahw Sinbad prototype mockup.">
+<meta name="claude:search" content="A phone-sized, Arabic-only preview of one story page from Kamel Kilani's Sinbad the Sailor, used to teach grammar. The reader taps a few highlighted words to learn what kind of word each is, taps dotted words for meanings, and opens a rule page on noun, verb and particle from a small button. It opens on a welcome screen that shows what to tap. An EN button shows or hides English help. A home button in the top bar returns to the welcome screen. A listen button reads the page aloud and lights up each word as it is spoken. It is laid out as a quiet book page. Pale page, right to left. Also called the nahw Sinbad prototype mockup.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -332,7 +332,34 @@ main{padding:10px 30px 28px}
 .app>.top .running{white-space:nowrap;text-align:center}
 .app>.top #listenBtn{justify-self:start;min-width:5.6em;justify-content:center}
 .app>.top #ruleBtn{justify-self:end}
-@media(max-width:359px){#listenT{display:none}.app>.top #listenBtn{padding-inline:11px;min-width:0}#listenBtn svg{width:14px;height:22px}}
+@media(max-width:369px){#listenT{display:none}.app>.top #listenBtn{padding-inline:11px;min-width:0}#listenBtn svg{width:14px;height:22px}}
+
+/* BUTTONS, style B "Ink" (Rafik 2026-12-15, replacing the thin brass outlined pills, which he said "scream AI"): flat and squared in the logo's navy.
+   The one main action on a screen is a filled navy block; small actions are plain navy words on a brass rule. Brass stays for titles, labels and rules, not for things you tap. */
+#rNext::after,.pnav #pNext::after{content:"";display:inline-block;width:.42em;height:.42em;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:rotate(45deg);margin-inline-start:.55em;position:relative;top:-.12em}
+.app :is(.wgo,#rNext,.pnav #pNext){background:#12324d;color:#fdfbf7;border:0;border-radius:6px;font-weight:700}
+.app .pnav #pNext{padding:5px 22px}
+.app :is(.wgo,#rNext,.pnav #pNext):active{background:#0a2236}
+.app.r-outline .quiet,.app .oback,.app .pnav #pPrev{background:none;color:#12324d;border:0;border-bottom:2px solid #c9a35c;border-radius:0;padding:1px 2px;font-weight:700}
+.app .entog{background:#12324d;color:#fdfbf7;border:1.5px solid #12324d;border-radius:5px}
+.app.en-off .entog{background:none;color:var(--ink-soft);border-color:var(--line)}
+.app.r-outline #listenBtn{padding-inline:2px;min-width:0}
+.app.r-outline #listenBtn.playing{background:none;color:#8f5d12}
+.app .wdots i.on{background:#12324d}
+/* Home: on the story and rule top bars, back to the welcome screen and page 1 in one tap (asked for by Rafik's father, 2026-12-15) */
+.homeb{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:34px;color:#12324d;padding:0}
+.homeb svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.tstart{justify-self:start;display:flex;align-items:center;gap:10px;min-width:0}
+.rtop .homeb{margin-inline-end:8px}
+/* restart: a small icon beside «استمع», there only while a page is being read (playing or paused). It keeps its room in the bar while hidden, so the title does not move when it appears. */
+#againBtn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:34px;padding:0;color:#12324d}
+#againBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#againBtn[hidden]{display:inline-flex;visibility:hidden}
+/* room for it: tighter start group and bar padding, and a slightly smaller title on narrow phones */
+.app>.top{padding-inline:14px}
+.app>.top .tstart{gap:4px}
+.app>.top .homeb{width:26px}
+@media(max-width:380px){.app>.top .running{font-size:17px}}
 </style>
 </head>
 <body>
@@ -341,7 +368,7 @@ main{padding:10px 30px 28px}
 </div>
 <div class="app t-bar r-outline h-pulse d-line">
   <div class="top">
-    <button class="quiet" id="listenBtn" aria-pressed="false"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6L10.5 6z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.5h3v9H2zM7 1.5h3v9H7z"/></svg><span id="listenT">استمع</span></button>
+    <span class="tstart"><button class="homeb" aria-label="البداية" title="البداية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2V20h-5.2v-5.4H9.2V20H4z"/></svg></button><button class="quiet" id="listenBtn" aria-pressed="false"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6L10.5 6z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.5h3v9H2zM7 1.5h3v9H7z"/></svg><span id="listenT">استمع</span></button><button id="againBtn" aria-label="من البداية" title="من البداية" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2.5 2.5v3h3"/></svg></button></span>
     <span class="running">السِّنْدِبَادُ الْبَحْرِيُّ</span>
     <button class="quiet" id="ruleBtn">القاعدة</button>
   </div>
@@ -360,6 +387,7 @@ main{padding:10px 30px 28px}
 
   <div class="full v-tabs" id="full" role="dialog" aria-label="القاعدة">
     <div class="top rtop">
+      <button class="homeb" aria-label="البداية" title="البداية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2V20h-5.2v-5.4H9.2V20H4z"/></svg></button>
       <span class="running">الْقَاعِدَة</span>
       <span class="grow"></span>
       <button class="entog" aria-pressed="true" aria-label="Show English">EN</button>
@@ -734,12 +762,16 @@ function tick(){const T=TIMES[auPage];if(!au||!T)return;
   while(i+1<T.s.length&&T.s[i+1]<=t)i++;
   light(t<T.s[0]?-1:i);
   if(!au.paused)raf=requestAnimationFrame(tick)}
+/* the reading bar is up from the first press of «استمع» until the page ends or is turned */
+function setReading(on){$('againBtn').hidden=!on}
+/* read the page again from its first word (Rafik, 2026-12-15: restart only, no starting from a tapped word) */
+function readAgain(){if(!au||auPage!==cur)return;au.currentTime=0;light(-1);if(au.paused)au.play().catch(()=>{})}
 function setListen(on){const b=$('listenBtn');b.classList.toggle('playing',on);b.setAttribute('aria-pressed',on);$('listenT').textContent=on?'إيقاف':'استمع'}
 function pauseAudio(){if(au&&!au.paused)au.pause()}
-function stopAudio(){cancelAnimationFrame(raf);if(au){au.pause();au=null}auPage=-1;light(-1);setListen(false)}
+function stopAudio(){cancelAnimationFrame(raf);if(au){au.pause();au=null}auPage=-1;light(-1);setListen(false);setReading(false)}
 function listen(){
   if(au&&auPage===cur){au.paused?au.play().catch(()=>{}):au.pause();return}
-  stopAudio();auPage=cur;const a=au=new Audio(AUDIO+'p'+(cur+1)+'.mp3'+AQ);
+  stopAudio();auPage=cur;setReading(true);const a=au=new Audio(AUDIO+'p'+(cur+1)+'.mp3'+AQ);
   a.onplay=()=>{if(a!==au)return;setListen(true);cancelAnimationFrame(raf);tick()};
   a.onpause=()=>{if(a===au)setListen(false)};
   a.onended=()=>{if(a===au)stopAudio()};
@@ -808,7 +840,7 @@ function openRule(){pauseAudio();closePop();const l=les();
   document.querySelectorAll('.rule').forEach(r=>r.classList.toggle('on',+r.dataset.l===l));
   $('rNav').hidden=!atEnd();
   $('full').classList.add('on');$('rbody').scrollTop=0}
-$('ruleBtn').onclick=openRule;$('listenBtn').onclick=listen;
+$('ruleBtn').onclick=openRule;$('listenBtn').onclick=listen;$('againBtn').onclick=readAgain;
 $('rNext').onclick=()=>{if(les()<LES.length-1){$('full').classList.remove('on');go(LES[les()+1].from)}else{$('outro').classList.add('on');$('outro').scrollTop=0}};
 /* outro: one feedback box, optional email and name. PREVIEW ONLY: nothing is sent or saved yet. */
 {const oM=$('oMsg'),oE=$('oMail'),oN=$('oName'),okMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -844,6 +876,8 @@ $('wShow').addEventListener('click',()=>$('wv').classList.remove('p2'));
 $('wShow').onclick=()=>{pauseAudio();closePop();$('full').classList.remove('on');$('welcome').classList.add('on')};
 $('rShow').onclick=()=>{pauseAudio();closePop();$('welcome').classList.remove('on');$('full').classList.add('on')};
 /* Rafik 2026-12-09: the preview always opens on the welcome screen; do not skip it */
+/* Home: same reset as the outro's «من البداية», without touching the form */
+document.querySelectorAll('.homeb').forEach(b=>b.onclick=()=>{closePop();$('full').classList.remove('on');go(0);$('wv').classList.remove('p2');$('welcome').classList.add('on')});
 </script>
 </body>
 </html>
