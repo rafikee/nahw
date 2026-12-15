@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -10,7 +11,9 @@ import { join } from "node:path";
  *   1. site title, description and icons,
  *   2. the logo's path under /sinbad/,
  *   3. /sinbad/live.js, which saves the outro form and records progress,
- *   4. the read-aloud recordings' folder under /sinbad/audio/.
+ *   4. the read-aloud recordings' folder under /sinbad/audio/, with a version
+ *      on each file's address so a browser never plays an old recording
+ *      against new word timings.
  *
  * Read once at build time. The old lesson-by-lesson app lives at /old.
  */
@@ -21,6 +24,11 @@ const DESCRIPTION = "اقرأ قصصًا مشوّقة وتحسّن شيئًا ف
 
 function page(): string {
   const src = readFileSync(join(process.cwd(), "sinbad", "index.html"), "utf8");
+
+  const audioVersion = createHash("sha1")
+    .update(readFileSync(join(process.cwd(), "public", "sinbad", "audio", "timings.json")))
+    .digest("hex")
+    .slice(0, 8);
 
   const head = [
     `<title>${TITLE}</title>`,
@@ -38,13 +46,13 @@ function page(): string {
     .replace(/<title>[^<]*<\/title>/, head)
     .replace(/<meta name="claude:[^>]*>\n?/g, "")
     .replace('src="nahw-mark.png"', 'src="/sinbad/nahw-mark.png"')
-    .replace("const AUDIO='audio/'", "const AUDIO='/sinbad/audio/'")
+    .replace("const AUDIO='audio/', AQ=''", `const AUDIO='/sinbad/audio/', AQ='?v=${audioVersion}'`)
     .replace("</body>", '<script src="/sinbad/live.js" defer></script>\n</body>');
 
   if (
     !out.includes("/sinbad/live.js") ||
     !out.includes("/sinbad/nahw-mark.png") ||
-    !out.includes("const AUDIO='/sinbad/audio/'")
+    !out.includes("const AUDIO='/sinbad/audio/', AQ='?v=")
   ) {
     throw new Error("sinbad/index.html no longer has the markers app/route.ts patches");
   }

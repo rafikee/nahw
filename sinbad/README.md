@@ -34,7 +34,12 @@ book and teach grammar inside a story instead.
    it is with the book's definition. Hard words have a faint dotted underline;
    tapping one shows an Arabic meaning and an English one.
    «استمع» in the top bar reads the page aloud and lights up each word as it
-   is spoken. Tapping a word pauses the reading; turning the page stops it.
+   is spoken. Tapping a coloured or dotted word pauses the reading; turning
+   the page stops it. While a page is being read a restart icon sits beside
+   «استمع» and reads the page again from its first word. There is no starting
+   from a tapped word: Rafik tried it and turned it down.
+   The Home icon in the top bar (story and rule page) goes back to the
+   welcome screen and page 1 in one tap.
 3. After a lesson's last story page, the rule page («القاعدة»): the rule in one
    sentence, an example row from the story just read, then one tab per kind
    (definition, an illustration, three examples). It can also be opened at any
@@ -98,7 +103,14 @@ outro screens are not, but they keep the marks a word needs to be read right
 buttons stay.
 
 **Look.** Noto Naskh Arabic 22px, weight 500, line height 2.2, unjustified,
-warm off-white page, brass (`#8f5d12`) for the title and buttons. Proper names
+warm off-white page, brass (`#8f5d12`) for titles, labels and rules. Things
+you tap are navy (`#12324d`, the logo's colour), flat and squared ("style B",
+Rafik 2026-12-15, replacing thin brass outlined pills): the one main action
+on a screen is a filled navy block, small actions are navy words on a brass
+rule, icons are navy line icons. Forward buttons carry a drawn chevron; EN
+is a filled navy chip. Navy never appears on a story word. The older brass
+pill rules are still in the stylesheet above the "BUTTONS, style B" block,
+which overrides them. Proper names
 keep Kilani's «…» marks, drawn small and soft grey, with the name kept on one
 line.
 
@@ -109,30 +121,43 @@ is "Celil" (`BrKeRgI6Ivb2zWjD6qte`, Rafik's pick, a Voice Library voice that
 needs a paid ElevenLabs plan), model `eleven_v3`.
 
 - [`scripts/sinbad-audio.mjs`](../scripts/sinbad-audio.mjs) reads the pages
-  out of `index.html`, asks ElevenLabs for audio with character timings, and
-  writes `public/sinbad/audio/pN.mp3` plus `timings.json` (word start and end
-  seconds). `--dry` prints the text without calling the API, `--pages 2,5`
-  redoes some pages, `--check` transcribes the result and lists words that
-  were not heard as written. The check ignores vowel marks, so a person still
-  has to listen.
+  out of `index.html` and records **each lesson in one take** with a fixed
+  seed, then cuts the take into pages in the silence between them. Pages
+  recorded one request at a time each sounded a little different. It writes
+  `public/sinbad/audio/pN.mp3` plus `timings.json` (word start and end
+  seconds within each page's file). `--dry` prints the text without calling
+  the API, `--lessons 2` redoes one lesson, `--seed N` tries another take,
+  `--check` transcribes the result and lists words that were not heard as
+  written. The check ignores vowel marks, so a person still has to listen.
 - It needs `ELEVENLABS_API_KEY` in the environment. The key is in
   `.env.local` on the Mac mini and nowhere in the repo or the app. Cloud
   sessions cannot reach ElevenLabs; run it on the Mac mini.
 - The text sent to the voice is the page's words without «», with Kilani's
-  dashes turned into commas and a full stop after a quoted sentence.
+  dashes turned into commas and a full stop after a quoted sentence. A word
+  the voice gets wrong is given a replacement in the script's `SAY` table
+  (one word in, one word out, so the word count never changes).
 - `index.html` holds the word start times inline (`TIMES`, pasted from
   `timings.json`) and plays `AUDIO + 'pN.mp3'`. `markWords()` wraps every
   word in `span.rw`; words are counted the same way in the script and the
   page (a run of non-space characters with an Arabic letter).
+- The story top bar is Home, «استمع», the restart icon (kept in the layout
+  while hidden so the title does not move), the title centred, «القاعدة».
+  It was measured to fit from 320 to 430 wide; recheck if anything is added.
+- The word being read is marked by one box (`#rwbox`) placed behind it, not
+  by a background on the word. A background inside a coloured or dotted word
+  (a button) was cut off at the button's edge on iPhone.
 - **When a story page's text changes or a page is added, regenerate that
-  page's audio and paste the new `TIMES`**, or the highlight will drift. The
+  lesson's audio and paste the new `TIMES`**, or the highlight will drift. The
   preview artifact carries its own copies of the mp3 files under `audio/`.
+  On the site `app/route.ts` adds a version to each mp3's address, taken from
+  `timings.json`, so browsers fetch the new recording.
 
 ## The rule page, top to bottom
 
 Rafik approved this shape on lesson 1 and it is the template for every lesson.
 
-1. Top bar: «القاعدة» in brass, the EN pill, a «القصة» pill back to the story.
+1. Top bar: Home icon, «القاعدة» in brass, the EN switch, «القصة» back to the
+   story.
 2. Title with a brass hairline, then the rule in one sentence with the key
    terms in their colours. No label above it.
 3. «مثال من القصة»: one quiet tinted row, words from one sentence just read,
