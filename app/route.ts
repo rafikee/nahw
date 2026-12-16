@@ -20,7 +20,7 @@ import { join } from "node:path";
 export const dynamic = "force-static";
 
 const TITLE = "نحو — تعلّم النحو بطريقة سلسة";
-const DESCRIPTION = "اقرأ قصصًا مشوّقة وتحسّن شيئًا فشيئًا";
+const DESCRIPTION = "اقرأ قصصًا مشوّقة وتحسّن خطوة خطوة";
 
 function page(): string {
   const src = readFileSync(join(process.cwd(), "sinbad", "index.html"), "utf8");
